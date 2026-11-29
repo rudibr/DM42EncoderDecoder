@@ -24,6 +24,6 @@ First versioned release.
 - Licensed under the GNU General Public License, version 2 (the instruction table and encoding rules are adapted from Free42, © Thomas Okken, GPLv2).
 - Source split into `src/`; `node build.js` builds the single-file `DM42EncoderDecoder.html`.
 - Tests: `node tests/run.js` (offline unit tests, own test programs) and `node tests/online.js` (byte-for-byte against Thomas Okken's published program library: 84 files, all exact or equivalent).
-- GitHub Actions run the build check and tests on every pull request; tagged versions are published as GitHub Releases; the page is served with GitHub Pages.
+- GitHub Actions run the build check and tests on every pull request; releases are published from the Actions tab (Release → Run workflow) or by pushing a version tag; the page is served with GitHub Pages.
 
 [0.1.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v0.1.0

@@ -78,8 +78,10 @@ into `tests/.cache/` (not committed) and checks both directions. All 84 files th
 **GitHub Actions.** Every pull request runs the build check and the unit tests. The online library test can be run by hand
 from the Actions tab. Every push to `main` publishes the page with GitHub Pages.
 
-**Releases.** The version is in `package.json` and shown on the page. To release: update `CHANGELOG.md` and the version,
-merge, then push a tag such as `v0.1.0`; GitHub Actions builds, tests and publishes the release with the HTML file attached.
+**Releases.** The version is in `package.json` and shown on the page. To release: update the version in `package.json`
+and add its section to `CHANGELOG.md`, merge, then open the **Actions** tab → **Release** → **Run workflow** (on `main`).
+GitHub Actions builds, tests, creates the tag and publishes the release with the HTML file attached.
+Pushing a tag such as `v0.2.0` does the same; a release created on GitHub's website gets the HTML file attached.
 
 ## Credits
 
