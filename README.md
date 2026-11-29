@@ -12,6 +12,7 @@ The demo types a short program and encodes it, opens `DPLOT.raw`, pastes hex and
 - **Encode →** turns the listing into raw bytes and renumbers it. **← Decode** turns hex back into a listing.
 - **Open file / drag and drop:** `.raw` files are decoded; text listings (`.txt`) are encoded.
 - **Save .raw / Save .txt:** download the program for the calculator or as text.
+- **☀ Light / ☾ Dark:** switches the colour theme. Dark is the default; your choice is remembered.
 - **Hide comments / Hide line numbers** (on each pane): display-only filters. Encoding always uses the full text, and a pane is read-only while something is hidden. Copy and Save .txt take what is shown, so they also export a clean listing.
 
 ## Listing syntax
@@ -58,7 +59,7 @@ Byte codes follow Free42's `core_tables.cc` and `export_hp42s`. Numbers are term
 - **SwissMicros** for the DM42, and **Hewlett-Packard** for the HP-42S (DPLOT is from its manual).
 - Fonts: Inter Tight and JetBrains Mono (SIL Open Font License).
 
-Created by [rudibr](https://github.com/rudibr/DM42EncoderDecoder), written with the help of Claude (Anthropic).
+Created by **Rudi Bjørn Rasmussen** ([rudibr](https://github.com/rudibr)), written with the help of Claude (Anthropic).
 The page also has an **ⓘ About & Credits** button with this information and a short guide.
 
 ## Tests
