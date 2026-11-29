@@ -1,0 +1,21 @@
+; SUMSQ - sum of squares 1² + 2² + ... + n². Test program written for this project.
+; n XEQ "SUMSQ" → sum in X and in Alpha.
+; Hand count: LBL 9, STO 00 1, 0 2, STO 01 1, LBL 01 1, RCL 00 1, X↑2 1, STO+ 01 2,
+; DSE 00 2, GTO 01 2, RCL 01 1, "SUM=" 5, ARCL ST X 2, AVIEW 1, RTN 1  = 32 bytes
+0000 { 32-Byte Prgm }
+0001 LBL "SUMSQ"
+0002 STO 00               ' n is the loop counter
+0003 0
+0004 STO 01               ' running sum
+0005 LBL 01
+0006 RCL 00
+0007 X↑2
+0008 STO+ 01
+0009 DSE 00
+0010 GTO 01
+0011 RCL 01
+0012 "SUM="
+0013 ARCL ST X
+0014 AVIEW
+0015 RTN
+0016 END

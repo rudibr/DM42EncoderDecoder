@@ -3,21 +3,14 @@ const D = require('./codec.js'), fs = require('fs'), path = require('path');
 const f = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 let fails = 0; const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fails++; };
 
-// 1. Byte-exact against Thomas Okken's txt2raw DPLOT example (listing + reference hex dump).
-const ref = Uint8Array.from(f('dplot.hex').split('\n').flatMap(l => l.trim().split(/\s+/).slice(1)).filter(Boolean).map(x => parseInt(x, 16)));
-const e = D.encode(f('dplot.txt'));
-check(!e.errors.length && D.hexs(e.bytes) === D.hexs(ref), `DPLOT encodes byte-identical to reference (${ref.length} bytes)`);
-const dec = D.decode(ref);
-const want = f('dplot.txt').trim().split('\n').map(l => D.encodeLine(l.replace(/^\d+\s*>?\s*/, '')).text);
-check(dec[0].lines.map(l => l.text).join('\n') === want.join('\n') && dec[0].size === 488, 'DPLOT reference raw decodes to the original 154 lines, 488-Byte Prgm');
-
-// 2. Published { n-Byte Prgm } sizes + round trip.
-for (const file of ['eddie.txt', 'more.txt']) {
-  const src = f(file), exp = [...src.matchAll(/\{\s*(\d+)-Byte Prgm\s*\}/g)].map(m => +m[1]);
+// 1. Own test programs (tests/programs) with hand-counted { n-Byte Prgm } headers, plus a stable round trip.
+//    Byte-for-byte checks against published .raw files are in tests/online.js.
+for (const file of fs.readdirSync(path.join(__dirname, 'programs')).sort()) {
+  const src = f('programs/' + file), exp = +src.match(/\{\s*(\d+)-Byte Prgm\s*\}/)[1];
   const r = D.encode(src);
-  r.progs.forEach((p, k) => check(p.size === exp[k], `${file} program ${k + 1}: ${p.size} bytes (published ${exp[k]})`));
+  check(!r.errors.length && !r.warnings.length && r.progs.length === 1 && r.progs[0].size === exp, `${file}: ${r.progs[0].size} bytes (hand count ${exp})`);
   const again = D.encode(D.listing(D.decode(r.bytes)));
-  check(D.hexs(again.bytes) === D.hexs(r.bytes), `${file} encode → decode → encode is stable`);
+  check(D.hexs(again.bytes) === D.hexs(r.bytes), `${file}: encode → decode → encode is stable`);
 }
 
 // 3. Single instructions.
@@ -106,6 +99,12 @@ check(!D.decode(D.encode('LBL "A"\n"x↑"').bytes).plus42, 'plain DM42 programs 
 const sample = fs.readFileSync(path.join(__dirname, '..', 'DM42EncoderDecoder.html'), 'utf8').match(/const SAMPLE = `([\s\S]*?)`;/)[1];
 for (const m of [false, true]) { const r = D.encode(sample, { plus42: m }); check(!r.errors.length && r.progs[0].size === 78, `example QUAD encodes, 78 bytes (${m ? 'Plus42' : 'DM42'} mode)`); }
 check(!D.encode(`LBL "Q" ' note`, { plus42: true }).errors.length, "Plus42 mode: ' comment after an instruction");
+
+// 10. Plus42-only instructions: encoded in both modes, but flagged in DM42 mode.
+const w = D.encode('LBL "W"\nCHDIR "X"\nGTOL 0010\n=\nSTO 01\nEND');
+check(!w.errors.length && w.warnings.map(x => x.line).join() === '2,3,4', 'DM42 mode warns on Plus42-only CHDIR, GTOL, =');
+check(!D.encode('LBL "W"\nCHDIR "X"\nEND', { plus42: true }).warnings.length, 'Plus42 mode: no warning');
+check(!D.encode('LBL "W"\nLSTO "A"\nX=? 05\nFUNC 11\nEND').warnings.length, 'no warning for Free42 extensions (LSTO, X=?, FUNC)');
 
 console.log(fails ? `\n${fails} FAILED` : '\nAll tests passed');
 process.exit(fails ? 1 : 0);

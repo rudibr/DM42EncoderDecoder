@@ -1,21 +1,25 @@
 # DM42EncoderDecoder
 
-A single-file, in-browser encoder/decoder for SwissMicros DM42 / Free42 / HP-42S programs.
-Open `DM42EncoderDecoder.html` in any browser. It runs entirely offline, with no server.
+A single-file, in-browser encoder/decoder for SwissMicros DM42 / Free42 / HP-42S programs (and Plus42).
+It turns program listings into `.raw` files the calculator can load, and `.raw` files back into listings.
+
+- **Use it online:** https://rudibr.github.io/DM42EncoderDecoder/
+- **Or offline:** download `DM42EncoderDecoder.html` from the [latest release](https://github.com/rudibr/DM42EncoderDecoder/releases/latest) and open it in any browser. It needs no server and makes no network requests.
 
 ![Typing and encoding a program, opening a .raw file, decoding pasted hex and saving a .raw](docs/demo.gif)
 
-The demo types a short program and encodes it, opens `DPLOT.raw`, pastes hex and decodes it, then saves a `.raw` file.
+## Using it
 
-- **Left:** program listing with line numbers, starting `0000 { n-Byte Prgm }`.
+- **Left:** the program listing, with line numbers and a `0000 { n-Byte Prgm }` header.
 - **Right:** the raw bytes as hex, one line per instruction.
-- **Encode →** turns the listing into raw bytes and renumbers it. **← Decode** turns hex back into a listing.
+- **Encode →** (Ctrl+Enter) turns the listing into bytes and renumbers it. **← Decode** turns hex back into a listing.
 - **Open file / drag and drop:** `.raw` files are decoded; text listings (`.txt`) are encoded.
-- **Save .raw / Save .txt:** download the program for the calculator or as text.
-- **☀ Light / ☾ Dark:** switches the colour theme. Dark is the default; your choice is remembered.
+- **Save .raw / Save .txt:** download the program for the calculator, or as text.
 - **Hide comments / Hide line numbers** (on each pane): display-only filters. Encoding always uses the full text, and a pane is read-only while something is hidden. Copy and Save .txt take what is shown, so they also export a clean listing.
+- **Plus42 mode:** for Plus42 programs (see below). Off by default.
+- **☀ Light / ☾ Dark** switches the colour theme; **ⓘ About & Credits** has a short guide, credits and the licence.
 
-## Listing syntax
+### Listing syntax
 
 | | Example |
 |---|---|
@@ -30,8 +34,9 @@ The demo types a short program and encodes it, opens `DPLOT.raw`, pastes hex and
 | ASCII spellings | `/ * ^ -> <= >= != RDN CHS SIGMA+ x2` |
 | Unknown bytes | decode as `XROM mm,ff` or `HEX F2 …` and encode back unchanged |
 
-It covers the full HP-42S instruction set plus the Free42/DM42 extensions (`FUNC`, `LSTO`, `L4STK`, `X=?`, `XSTR`, …).
-Plus42's named instructions (directories, units, TVM, plotting, `EQNSLV`, `GTOL`, …) are supported too, with byte codes taken from Free42's `stress.raw`.
+It covers the full HP-42S instruction set, the Free42/DM42 extensions (`FUNC`, `LSTO`, `L4STK`, `X=?`, `XSTR`, …)
+and Plus42's named instructions (directories, units, TVM, plotting, `EQNSLV`, `GTOL`, …).
+In DM42 mode, Plus42-only instructions are encoded but flagged with a warning, because a DM42 cannot run them.
 
 ### Plus42 mode
 
@@ -39,43 +44,60 @@ Tick **Plus42 mode** for Plus42 listings. It changes three things:
 
 - `↑` in strings is byte `1E` (in DM42/Free42 listings `↑` and `^` are both byte `5E`).
 - `'A*B+C*D'`, `` `A*B+C*D` ``, `EVAL 'A*B+C*D'` are equation literals, and `40076_km` is a unit value.
-- Comments work as in DM42 mode (`'`, `;`, `@`). A `'` is only an equation when it is the whole instruction:
+- Comments still work as in DM42 mode. A `'` is only an equation when it is the whole instruction:
   at the start of the line, not followed by a space, and closed on the same line (`'A*B'`, `EVAL 'A*B'`).
 
 Plus42 mode is off by default and not remembered between visits. Decoding a `.raw` with Plus42 equations,
 units or the Plus42 `↑` turns it on for that session.
-With it, Free42's `stress` test program (every instruction, 2645 bytes) and the Plus42 programs HPFX, HPOLY and MES encode byte-identical.
-Byte codes follow Free42's `core_tables.cc` and `export_hp42s`. Numbers are terminated with `00` and END is written as `C0 00 0D`, the same as Free42.
+
+## Development
+
+The page is built from the files in `src/`:
+
+| File | Contents |
+|---|---|
+| `src/codec.js` | the encoder/decoder: instruction table, listing parser, byte encoding and decoding |
+| `src/ui.js` | the page logic |
+| `src/style.css`, `src/index.html` | styles and page template |
+| `src/fonts/` | the embedded fonts and their licences |
+
+```
+node build.js           # build DM42EncoderDecoder.html from src/ (commit the result)
+node tests/run.js       # unit tests (offline)
+node tests/online.js    # byte-for-byte test against Thomas Okken's program library (downloads ~200 files)
+```
+
+No dependencies are needed apart from Node.js 18 or newer.
+
+**Tests.** `tests/run.js` checks single instructions, comments, Plus42 mode and warnings, and three test programs
+written for this project (`tests/programs/`) whose byte counts were worked out by hand. `tests/online.js` downloads
+every `.raw`/`.txt` pair from [Thomas Okken's program library](https://thomasokken.com/free42/42progs/)
+into `tests/.cache/` (not committed) and checks both directions. All 84 files there are exact or equivalent:
+76 byte-identical, and 8 where the published `.raw` still contains HP-41 label-chain bytes or stores the same programs in another order.
+
+**GitHub Actions.** Every pull request runs the build check and the unit tests. The online library test can be run by hand
+from the Actions tab. Every push to `main` publishes the page with GitHub Pages.
+
+**Releases.** The version is in `package.json` and shown on the page. To release: update `CHANGELOG.md` and the version,
+merge, then push a tag such as `v0.1.0`; GitHub Actions builds, tests and publishes the release with the HTML file attached.
 
 ## Credits
 
 - **Thomas Okken**, author of [Free42](https://thomasokken.com/free42/) and [Plus42](https://thomasokken.com/plus42/).
-  The instruction table and encoding rules are adapted from Free42's source (`core_tables.cc`, `export_hp42s`, GPL);
+  The instruction table and encoding rules are adapted from Free42's source (`core_tables.cc`, `export_hp42s`, GPLv2);
   the Plus42 instruction codes come from his `stress.raw`. His [txt2raw](https://thomasokken.com/free42/unsupported/txt2raw/)
-  page and [program library](https://thomasokken.com/free42/42progs/) were the reference for testing.
+  page and [program library](https://thomasokken.com/free42/42progs/) are the reference for testing.
 - **Joseph K. Horn**, for the [HP-42S hex table](https://www.finseth.com/hpdata/hp42s.php) used to check byte codes.
-- **Eddie Shore** ([blog](https://edspi31415.blogspot.com/)) and [HP Museum forum](https://www.hpmuseum.org/forum/) contributors, whose programs are used as test cases.
+- **Eddie Shore** ([blog](https://edspi31415.blogspot.com/)) and [HP Museum forum](https://www.hpmuseum.org/forum/) contributors, whose published programs were used to check early versions.
 - The authors of the programs in Thomas Okken's library.
-- **SwissMicros** for the DM42, and **Hewlett-Packard** for the HP-42S (DPLOT is from its manual).
-- Fonts: Inter Tight and JetBrains Mono (SIL Open Font License).
+- **SwissMicros** for the DM42, and **Hewlett-Packard** for the HP-42S.
+- Fonts: Inter Tight and JetBrains Mono (SIL Open Font License 1.1), embedded in the page.
 
 Created by **Rudi Bjørn Rasmussen** ([rudibr](https://github.com/rudibr)), written with the help of Claude (Anthropic).
-The page also has an **ⓘ About & Credits** button with this information and a short guide.
 
-## Tests
+## Licence
 
-```
-node tests/run.js
-```
-
-The tests load the codec straight from `DM42EncoderDecoder.html` and check:
-
-- **Byte-exact output** against the DPLOT example and its reference hex dump from Thomas Okken's
-  [txt2raw page](https://thomasokken.com/free42/unsupported/txt2raw/): 491 bytes, `{ 488-Byte Prgm }`.
-- **Published `{ n-Byte Prgm }` sizes** of 12 real programs from Eddie Shore's blog and the HP Museum forum,
-  plus an encode → decode → encode round trip for each.
-- **Single instructions**, including Free42 extensions, indirect and stack arguments, local labels, comments and error reporting.
-- **Regression cases from Thomas Okken's [program library](https://thomasokken.com/free42/42progs/)**: all 84 `.raw`/`.txt` pairs there
-  (144 programs, 179 KB) were checked; see the report in the pull request that added these tests.
-
-The Free42-only extensions are checked against Free42's source tables and by round trip. No published `.raw` file containing them was available to compare against.
+Copyright © 2026 Rudi Bjørn Rasmussen.
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License, version 2 ([LICENSE](LICENSE)). It comes with no warranty.
+Parts are adapted from Free42, © 2004–2026 Thomas Okken, also GPLv2. See [NOTICE](NOTICE) for details, including the font licences.

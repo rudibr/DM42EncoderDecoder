@@ -1,0 +1,16 @@
+# Byte-for-byte test against Thomas Okken's program library. Run it by hand from the Actions tab
+# ("Run workflow"); it downloads about 200 files from thomasokken.com, so it does not run on every change.
+name: Library test (online)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/online.js
