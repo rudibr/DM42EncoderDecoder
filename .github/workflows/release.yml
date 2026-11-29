@@ -1,28 +1,54 @@
-# Pushing a tag such as v0.1.0 builds, tests and publishes a GitHub Release with DM42EncoderDecoder.html
-# attached. The tag must match "version" in package.json; the release notes are that version's CHANGELOG section.
+# Publishes a GitHub Release with DM42EncoderDecoder.html attached and the version's CHANGELOG section as notes.
+#
+# Two ways to start it:
+#   - Actions tab → "Release" → "Run workflow" (on main): releases the version in package.json and creates its tag.
+#   - Pushing a tag such as v0.1.0: the tag must match the version in package.json.
+# If the release already exists (for example created on GitHub's website), the HTML file is attached to it instead.
 name: Release
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 permissions:
   contents: write
 jobs:
   release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Tag matches package.json
+      - name: Version and tag
+        id: v
         run: |
           v=$(node -p "require('./package.json').version")
-          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "Tag $GITHUB_REF_NAME does not match package.json version $v"; exit 1; }
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $v"; exit 1
+          fi
+          if ! grep -q "^## \[$v\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $v"; exit 1
+          fi
       - run: node build.js --check
       - run: node tests/run.js
       - name: Release notes from CHANGELOG.md
-        run: awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} /^\[[0-9]/ {f=0} f' CHANGELOG.md > notes.md
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" DM42EncoderDecoder.html --title "DM42EncoderDecoder $GITHUB_REF_NAME" --notes-file notes.md
+        run: awk -v v="${{ steps.v.outputs.version }}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} /^\[[0-9]/ {f=0} f' CHANGELOG.md > notes.md
+      - name: Create the release, or attach the file to an existing one
+        run: |
+          tag="${{ steps.v.outputs.tag }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag exists: attaching DM42EncoderDecoder.html"
+            gh release upload "$tag" DM42EncoderDecoder.html --clobber
+          else
+            # --target creates the tag on this commit when it does not exist yet (Run workflow);
+            # when the tag was pushed it already exists and points here.
+            gh release create "$tag" DM42EncoderDecoder.html --target "$GITHUB_SHA" \
+              --title "DM42EncoderDecoder $tag" --notes-file notes.md
+          fi
+          echo "### Released $tag" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
