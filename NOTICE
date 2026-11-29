@@ -1,0 +1,21 @@
+DM42EncoderDecoder
+Copyright (C) 2026 Rudi Bjørn Rasmussen
+https://github.com/rudibr/DM42EncoderDecoder
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 2, as published by the Free
+Software Foundation (see LICENSE). It is distributed WITHOUT ANY WARRANTY.
+SPDX-License-Identifier: GPL-2.0-only
+
+Free42
+  The instruction table and encoding rules in src/codec.js are adapted from
+  Free42 (core_tables.cc and export_hp42s in core_main.cc),
+  Copyright (C) 2004-2026 Thomas Okken, licensed under the GNU General Public
+  License, version 2. https://thomasokken.com/free42/
+  The Plus42 instruction codes were derived from the stress.raw test program
+  published with Free42/Plus42.
+
+Fonts (src/fonts, embedded in DM42EncoderDecoder.html)
+  Inter Tight: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+  JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+  Both licensed under the SIL Open Font License, Version 1.1 (src/fonts/OFL-*.txt).

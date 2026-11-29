@@ -1,0 +1,58 @@
+/* DM42EncoderDecoder — styles. Copyright (C) 2026 Rudi Bjørn Rasmussen. SPDX-License-Identifier: GPL-2.0-only */
+/* VOICE: a precise bench tool, calm and dark.
+   IDEA: the DM42 itself — graphite case, the two listing panes read like its screen in PRGM mode.
+   PICTURE: the two editors are the picture; line numbers and hex sit side by side.
+   COLOUR: graphite case, LCD-paper text, the shift-key orange as the one accent.
+   TYPE: Inter Tight for labels, JetBrains Mono for code. LAYOUT: toolbar, two panes, status strip, reference. */
+:root{color-scheme:dark;--bg:#16181a;--case:#1f2225;--pane:#121416;--line:#2e3236;--ink:#e6e3da;--dim:#9a9d9f;--acc:#f0922b;--acch:#ffa443;--onacc:#1a1206;--ok:#7fc79a;--err:#ff7a6b;--warn:#f2c94c;
+  --btn:#2a2e32;--btnb:#3a3f44;--btnh:#33383d;--code:#25292c;--ro:#101213;--ph:#5d6266;--tagon:#3a2a12;--shade:rgba(0,0,0,.6)}
+:root[data-theme=light]{color-scheme:light;--bg:#e9ecef;--case:#ffffff;--pane:#fbfbfc;--line:#d3d8dd;--ink:#1c1f22;--dim:#5b6268;--acc:#b45a08;--acch:#9a4c06;--onacc:#ffffff;--ok:#1d7a3e;--err:#c0301f;--warn:#8a6100;
+  --btn:#f1f3f5;--btnb:#c6ccd2;--btnh:#e3e7ea;--code:#eceef1;--ro:#f0f1f3;--ph:#8a9096;--tagon:#fbe3c8;--shade:rgba(20,24,28,.45)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(3vw,14px);background:var(--case);border-bottom:1px solid var(--line)}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:.2px}
+.ver{font-size:12px;font-weight:500;color:var(--dim);letter-spacing:0;margin-left:4px;vertical-align:middle}
+#themeBtn{margin-left:auto;min-height:36px}#aboutBtn{min-height:36px}
+#about{width:min(760px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--case);color:var(--ink)}
+#about::backdrop{background:var(--shade)}
+#about .ah{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--case);border-bottom:1px solid var(--line)}
+#about .ah h2{margin:0;font-size:19px;font-weight:600}
+#about .ab{padding:6px 20px 22px;font-size:15px;line-height:1.6}
+#about h3{font-size:16px;color:var(--acc);margin:20px 0 6px}
+#about p,#about li{color:var(--ink)}#about ul,#about ol{padding-left:20px;margin:6px 0}#about li{margin:4px 0}
+#about a{color:var(--acc)}#about code{font-family:"JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+#about .note{color:var(--dim);font-size:14px}
+h1 b{color:var(--acc);font-weight:600}
+.sub{color:var(--dim);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);align-items:center}
+button,.btn{font:500 14px "Inter Tight",sans-serif;color:var(--ink);background:var(--btn);border:1px solid var(--btnb);border-radius:7px;padding:0 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:var(--btnh)}
+button:focus-visible,.btn:focus-within,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+button.pri:hover{background:var(--acch)}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:13px;cursor:pointer}
+.btn input{display:none}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:14px max(3vw,14px)}
+.pane{display:flex;flex-direction:column;background:var(--case);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.ph strong{color:var(--ink);font-weight:600;font-size:14px}
+.ph button{min-height:32px;padding:0 10px;font-size:13px}
+.ph{flex-wrap:wrap}.ph>span:not(.opts){flex:1}.opts{order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 18px;margin-top:-2px}.opts .chk{min-height:28px}
+input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px}
+.ro{color:var(--acc)}
+#modeTag{font:600 12px "Inter Tight",sans-serif;padding:3px 8px;border-radius:5px;background:var(--btn);color:var(--dim)}
+#modeTag.on{background:var(--tagon);color:var(--acc)}
+textarea[readonly]{background:var(--ro);cursor:default}
+textarea{width:100%;height:min(66vh,640px);min-height:320px;resize:vertical;border:0;margin:0;padding:12px 14px;background:var(--pane);color:var(--ink);font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:4;white-space:pre;overflow:auto}
+textarea::placeholder{color:var(--ph)}
+textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
+#status{margin:0 max(3vw,14px);padding:10px 14px;border-radius:8px;background:var(--case);border:1px solid var(--line);font:13px/1.5 "JetBrains Mono",monospace;min-height:42px}
+#status .ok{color:var(--ok)}#status .err{color:var(--err)}#status .warn{color:var(--warn)}
+#status a{color:var(--err);cursor:pointer;text-decoration:underline dotted}#status a.warn{color:var(--warn)}
+.ref{padding:18px max(3vw,14px) 34px;color:var(--dim);font-size:14px}
+.ref h2{color:var(--ink);font-size:16px;margin:0 0 8px}
+.ref .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px}
+.ref code{font-family:"JetBrains Mono",monospace;color:var(--ink);background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}textarea{height:46vh}.sep{display:none}}

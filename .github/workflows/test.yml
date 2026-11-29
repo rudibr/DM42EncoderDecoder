@@ -1,0 +1,20 @@
+# Runs on every pull request and every push to main: the built page must match src/, and all tests must pass.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: DM42EncoderDecoder.html is built from src/
+        run: node build.js --check
+      - name: Unit tests
+        run: node tests/run.js
