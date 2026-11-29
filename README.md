@@ -12,6 +12,7 @@ The demo types a short program and encodes it, opens `DPLOT.raw`, pastes hex and
 - **Encode →** turns the listing into raw bytes and renumbers it. **← Decode** turns hex back into a listing.
 - **Open file / drag and drop:** `.raw` files are decoded; text listings (`.txt`) are encoded.
 - **Save .raw / Save .txt:** download the program for the calculator or as text.
+- **☀ Light / ☾ Dark:** switches the colour theme. Dark is the default; your choice is remembered.
 - **Hide comments / Hide line numbers** (on each pane): display-only filters. Encoding always uses the full text, and a pane is read-only while something is hidden. Copy and Save .txt take what is shown, so they also export a clean listing.
 
 ## Listing syntax
@@ -45,6 +46,21 @@ Plus42 mode is off by default and not remembered between visits. Decoding a `.ra
 units or the Plus42 `↑` turns it on for that session.
 With it, Free42's `stress` test program (every instruction, 2645 bytes) and the Plus42 programs HPFX, HPOLY and MES encode byte-identical.
 Byte codes follow Free42's `core_tables.cc` and `export_hp42s`. Numbers are terminated with `00` and END is written as `C0 00 0D`, the same as Free42.
+
+## Credits
+
+- **Thomas Okken**, author of [Free42](https://thomasokken.com/free42/) and [Plus42](https://thomasokken.com/plus42/).
+  The instruction table and encoding rules are adapted from Free42's source (`core_tables.cc`, `export_hp42s`, GPL);
+  the Plus42 instruction codes come from his `stress.raw`. His [txt2raw](https://thomasokken.com/free42/unsupported/txt2raw/)
+  page and [program library](https://thomasokken.com/free42/42progs/) were the reference for testing.
+- **Joseph K. Horn**, for the [HP-42S hex table](https://www.finseth.com/hpdata/hp42s.php) used to check byte codes.
+- **Eddie Shore** ([blog](https://edspi31415.blogspot.com/)) and [HP Museum forum](https://www.hpmuseum.org/forum/) contributors, whose programs are used as test cases.
+- The authors of the programs in Thomas Okken's library.
+- **SwissMicros** for the DM42, and **Hewlett-Packard** for the HP-42S (DPLOT is from its manual).
+- Fonts: Inter Tight and JetBrains Mono (SIL Open Font License).
+
+Created by **Rudi Bjørn Rasmussen** ([rudibr](https://github.com/rudibr)), written with the help of Claude (Anthropic).
+The page also has an **ⓘ About & Credits** button with this information and a short guide.
 
 ## Tests
 
