@@ -85,12 +85,13 @@ merge, then push a tag such as `v0.1.0`; GitHub Actions builds, tests and publis
 
 - **Thomas Okken**, author of [Free42](https://thomasokken.com/free42/) and [Plus42](https://thomasokken.com/plus42/).
   The instruction table and encoding rules are adapted from Free42's source (`core_tables.cc`, `export_hp42s`, GPLv2);
-  the Plus42 instruction codes come from his `stress.raw`. His [txt2raw](https://thomasokken.com/free42/unsupported/txt2raw/)
-  page and [program library](https://thomasokken.com/free42/42progs/) are the reference for testing.
+  the Plus42 instruction codes come from his `stress.raw`. His [program library](https://thomasokken.com/free42/42progs/)
+  is the reference for the byte-for-byte test (`tests/online.js`, which downloads it when run); the DPLOT example on his
+  [txt2raw](https://thomasokken.com/free42/unsupported/txt2raw/) page was the first reference.
 - **Joseph K. Horn**, for the [HP-42S hex table](https://www.finseth.com/hpdata/hp42s.php) used to check byte codes.
 - **Eddie Shore** ([blog](https://edspi31415.blogspot.com/)) and [HP Museum forum](https://www.hpmuseum.org/forum/) contributors, whose published programs were used to check early versions.
-- The authors of the programs in Thomas Okken's library.
-- **SwissMicros** for the DM42, and **Hewlett-Packard** for the HP-42S.
+- The authors of the programs in Thomas Okken's library, which the online test checks against.
+- **SwissMicros** for the DM42, and **Hewlett-Packard** for the HP-42S, whose manual contains the DPLOT program.
 - Fonts: Inter Tight and JetBrains Mono (SIL Open Font License 1.1), embedded in the page.
 
 Created by **Rudi Bjørn Rasmussen** ([rudibr](https://github.com/rudibr)), written with the help of Claude (Anthropic).
