@@ -17,6 +17,16 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(3vw,14px);background:var(--case);border-bottom:1px solid var(--line)}
 h1{font-size:20px;font-weight:600;margin:0;letter-spacing:.2px}
+#aboutBtn{margin-left:auto;min-height:36px}
+#about{width:min(760px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--case);color:var(--ink)}
+#about::backdrop{background:rgba(0,0,0,.6)}
+#about .ah{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--case);border-bottom:1px solid var(--line)}
+#about .ah h2{margin:0;font-size:19px;font-weight:600}
+#about .ab{padding:6px 20px 22px;font-size:15px;line-height:1.6}
+#about h3{font-size:16px;color:var(--acc);margin:20px 0 6px}
+#about p,#about li{color:var(--ink)}#about ul,#about ol{padding-left:20px;margin:6px 0}#about li{margin:4px 0}
+#about a{color:var(--acc)}#about code{font-family:"JetBrains Mono",monospace;background:#25292c;padding:1px 5px;border-radius:4px;font-size:13px}
+#about .note{color:var(--dim);font-size:14px}
 h1 b{color:var(--acc);font-weight:600}
 .sub{color:var(--dim);font-size:13px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);align-items:center}
@@ -56,7 +66,42 @@ textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 <header>
   <h1>DM42 <b>⇄</b> RAW</h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
+  <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits</h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ab">
+    <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
+
+    <h3>How to use</h3>
+    <ol>
+      <li><b>Write or paste a listing</b> in the left pane, or open a <code>.txt</code> file. Line numbers and the <code>{ n-Byte Prgm }</code> header are optional.</li>
+      <li><b>Press Encode →</b> (or Ctrl+Enter). The listing is renumbered, the byte count is calculated and the hex appears on the right. Lines that can't be encoded are listed in the status bar; click one to jump to it.</li>
+      <li><b>Press Save .raw</b> and copy the file to the calculator (on the DM42: USB disk, then load the program from the file menu).</li>
+      <li><b>To read a program</b>, open a <code>.raw</code> file or paste hex in the right pane and press <b>← Decode</b>.</li>
+      <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
+      <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it.</li>
+    </ol>
+
+    <h3>How it works</h3>
+    <p>A <code>.raw</code> file is the HP-42S program format that Free42 and the DM42 import and export: a sequence of instructions, one or more bytes each. Simple instructions are one byte (<code>+</code> is <code>40</code>), instructions with a register take a second byte (<code>STO 16</code> is <code>91 10</code>), names are stored as text (<code>LBL "AB"</code> is <code>C0 00 F3 00 41 42</code>), numbers are stored digit by digit and end with <code>00</code>, and every program ends with <code>END</code> (<code>C0 00 0D</code>).</p>
+    <p>The encoder looks each instruction up in a table of about 500 HP-42S, Free42 and Plus42 instructions and writes the bytes using Free42's rules; the decoder does the reverse. Unknown bytes are kept as <code>XROM</code> or <code>HEX</code> lines, so a file always decodes and re-encodes to the same bytes.</p>
+    <p class="note">Tested byte-for-byte against the published <code>.raw</code> files in Thomas Okken's program library (84 files, 144 programs) and the DPLOT example from his txt2raw page.</p>
+
+    <h3>Credits</h3>
+    <ul>
+      <li><b>Thomas Okken</b>, author of <a href="https://thomasokken.com/free42/">Free42</a> and <a href="https://thomasokken.com/plus42/">Plus42</a>. The instruction table and the encoding rules are adapted from Free42's source code (<code>core_tables.cc</code> and <code>export_hp42s</code>, GPL); the Plus42 instruction codes come from his <code>stress.raw</code> test file. His <a href="https://thomasokken.com/free42/unsupported/txt2raw/">txt2raw</a> page and <a href="https://thomasokken.com/free42/42progs/">program library</a> were the reference for testing. This tool would not exist without his work.</li>
+      <li><b>Joseph K. Horn</b>, for the <a href="https://www.finseth.com/hpdata/hp42s.php">HP-42S hex table</a> used to check the byte codes.</li>
+      <li><b>Eddie Shore</b> (<a href="https://edspi31415.blogspot.com/">Eddie's Math and Calculator Blog</a>) and contributors to the <a href="https://www.hpmuseum.org/forum/">HP Museum forum</a>, whose published programs were used as test cases.</li>
+      <li>The authors of the programs in Thomas Okken's library, including the Plus42 programs used to test Plus42 mode.</li>
+      <li><b>SwissMicros</b> for the <a href="https://www.swissmicros.com/">DM42</a>, and <b>Hewlett-Packard</b> for the HP-42S, whose manual contains the DPLOT program.</li>
+      <li>Fonts: Inter Tight and JetBrains Mono (SIL Open Font License), via Google Fonts.</li>
+    </ul>
+
+    <h3>Author</h3>
+    <p>Created by <a href="https://github.com/rudibr/DM42EncoderDecoder">rudibr</a>, written with the help of Claude (Anthropic). Source code, tests and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
+  </div>
+</dialog>
 <div class="bar">
   <label class="btn" title="Load a .raw file or a text listing">Open file…<input type="file" id="file" accept=".raw,.txt,.42s,.free42,.hp42s,.lst,text/plain,application/octet-stream"></label>
   <span class="sep"></span>
@@ -766,6 +811,10 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   setTimeout(() => b.textContent = 'Copy', 1500);
 }));
 
+const about = $('about');
+$('aboutBtn').addEventListener('click', () => { if (about.showModal) about.showModal(); else about.setAttribute('open', ''); });
+$('aboutClose').addEventListener('click', () => about.close ? about.close() : about.removeAttribute('open'));
+about.addEventListener('click', e => { if (e.target === about) about.close(); }); // click outside the panel
 $('enc').addEventListener('click', doEncode);
 $('dec').addEventListener('click', doDecode);
 $('clear').addEventListener('click', () => { full.src = full.hex = ''; lastBytes = null; render(); say('<span class="ok">Cleared.</span>'); try { localStorage.removeItem('dm42src'); } catch {} });
