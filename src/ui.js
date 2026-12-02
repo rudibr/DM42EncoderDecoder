@@ -8,10 +8,12 @@ let lastBytes = null, lastName = 'PROGRAM';
 // Full text of both panes. The textareas may show a filtered view (comments / line numbers hidden).
 const full = { src: '', hex: '' };
 const hides = ['srcHideC', 'srcHideN', 'hexHideC', 'hexHideN'];
+const mode = () => ({ plus42: $('p42').checked });
+function showMode() { const on = $('p42').checked; $('modeTag').textContent = on ? 'Plus42 syntax' : 'DM42 syntax'; $('modeTag').className = on ? 'on' : ''; }
 const hidden = side => $(side + 'HideC').checked || $(side + 'HideN').checked;
 function render(keepCaret) {
   const pos = src.selectionStart;
-  src.value = DM42.viewListing(full.src, $('srcHideC').checked, $('srcHideN').checked);
+  src.value = DM42.viewListing(full.src, $('srcHideC').checked, $('srcHideN').checked, mode());
   hex.value = DM42.viewHex(full.hex, $('hexHideC').checked, $('hexHideN').checked);
   src.readOnly = hidden('src'); hex.readOnly = hidden('hex');
   if (keepCaret) src.selectionStart = src.selectionEnd = Math.min(pos, src.value.length);
@@ -38,10 +40,10 @@ function summary(progs) {
 }
 
 function doEncode() {
-  const e = DM42.encode(full.src);
+  const e = DM42.encode(full.src, mode());
   if (!e.progs.length && !e.errors.length) { say('<span class="err">Nothing to encode.</span>'); return; }
   lastBytes = e.bytes;
-  const dec = DM42.decode(e.bytes);
+  const dec = DM42.decode(e.bytes, mode());
   full.hex = DM42.hexListing(dec);
   lastName = nameFrom(dec);
   if ($('renum').checked) setSrc(DM42.format(e));
@@ -51,21 +53,26 @@ function doEncode() {
   let html = e.errors.length
     ? `<span class="err">${plural(e.errors.length)} not encoded:</span><br>` + lines(e.errors, 'err')
     : `<span class="ok">Encoded ${e.progs.length} program${e.progs.length > 1 ? 's' : ''}, ${e.bytes.length} bytes.</span> ${summary(e.progs)}`;
-  if (e.warnings.length) html += `<br><span class="warn">${plural(e.warnings.length)} with a warning (encoded anyway):</span><br>` + lines(e.warnings, 'warn');
+  if (e.warnings.length) html += `<br><span class="warn">${plural(e.warnings.length)} with Plus42-only instructions (they encode, but won't run on a DM42):</span><br>` + lines(e.warnings, 'warn');
   say(html);
   counts();
 }
 function showDecoded(bytes, from) {
   if (!bytes.length) { say('<span class="err">No bytes found.</span>'); return; }
   lastBytes = bytes;
-  const progs = DM42.decode(bytes);
+  let progs = DM42.decode(bytes, mode()), switched = false;
+  if (progs.plus42 && !$('p42').checked) { // Plus42 literals or the Plus42 ↑ found: switch mode and decode again
+    $('p42').checked = true; switched = true; showMode();
+    progs = DM42.decode(bytes, mode());
+  }
   setSrc(DM42.listing(progs));
   full.hex = DM42.hexListing(progs);
   render();
   lastName = nameFrom(progs);
   const unk = progs.reduce((n, p) => n + p.lines.filter(l => l.text.startsWith('HEX ')).length, 0);
   say(`<span class="ok">Decoded ${progs.length} program${progs.length > 1 ? 's' : ''} from ${esc(from)} (${bytes.length} bytes).</span> ${summary(progs)}` +
-    (unk ? ` <span class="err">${unk} unrecognised instruction${unk > 1 ? 's' : ''} kept as HEX lines.</span>` : ''));
+    (unk ? ` <span class="err">${unk} unrecognised instruction${unk > 1 ? 's' : ''} kept as HEX lines.</span>` : '') +
+    (switched ? ' <span class="ro">Plus42 content found: Plus42 mode turned on.</span>' : ''));
   counts();
 }
 function doDecode() { showDecoded(DM42.parseHex(full.hex), 'hex'); }
@@ -167,6 +174,14 @@ src.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key ===
 hex.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doDecode(); } });
 src.addEventListener('input', () => { if (!src.readOnly) setSrc(src.value); counts(); });
 hex.addEventListener('input', () => { if (!hex.readOnly) full.hex = hex.value; });
+try { localStorage.removeItem('dm42p42'); } catch {} // Plus42 mode always starts off
+showMode();
+$('p42').addEventListener('change', () => {
+  render(); showMode();
+  say($('p42').checked
+    ? `<span class="ok">Plus42 mode on.</span> ↑ in strings is byte 1E; 'A*B' / \`A*B\` on a line of their own are equations; 12_km is a unit value. Comments work as usual. Press Encode.`
+    : `<span class="ok">DM42 mode.</span> ↑ and ^ are byte 5E. Press Encode.`);
+});
 for (const id of hides) {
   try { $(id).checked = localStorage.getItem('dm42' + id) === '1'; } catch {}
   $(id).addEventListener('change', () => { try { localStorage.setItem('dm42' + id, $(id).checked ? '1' : '0'); } catch {} render(); });

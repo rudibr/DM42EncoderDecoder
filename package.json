@@ -1,7 +1,7 @@
 {
   "name": "dm42-encoder-decoder",
-  "version": "2.0.0",
-  "description": "In-browser encoder/decoder for SwissMicros DM42 / Free42 / HP-42S programs (.raw files).",
+  "version": "3.0.0",
+  "description": "In-browser encoder/decoder for SwissMicros DM42 / Free42 / HP-42S / Plus42 programs (.raw files).",
   "private": true,
   "license": "GPL-2.0-only",
   "author": "Rudi Bjørn Rasmussen",
