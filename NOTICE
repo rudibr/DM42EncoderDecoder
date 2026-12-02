@@ -7,18 +7,14 @@ the terms of the GNU General Public License, version 2, as published by the Free
 Software Foundation (see LICENSE). It is distributed WITHOUT ANY WARRANTY.
 SPDX-License-Identifier: GPL-2.0-only
 
-Instruction data (src/hp42s-data.js, embedded in DM42EncoderDecoder.html)
-  Extracted by tools/extract-instructions.js from src/grammar/RpnProgParser.peggy in
-  vscode-hp42s-free42 by Jochen Heilingbrunner,
-  https://github.com/heilingbrunner/vscode-hp42s-free42
-  Copyright (c) 2018 J.Heilingbrunner, licensed under the MIT License (the full
-  notice is at the top of src/hp42s-data.js). That grammar names Free42's
-  core_tables.cc (Thomas Okken, https://thomasokken.com/free42/) as the source of
-  its command list.
-
-Earlier versions
-  Versions before 2.0.0 contained an instruction table adapted from Free42,
-  Copyright (C) 2004-2026 Thomas Okken, GPLv2. It was removed in 2.0.0.
+Free42
+  The instruction table and encoding rules in src/codec.js are adapted from
+  Free42 (core_tables.cc and export_hp42s in core_main.cc),
+  Copyright (C) 2004-2026 Thomas Okken, licensed under the GNU General Public
+  License, version 2. https://thomasokken.com/free42/
+  The Plus42 instruction codes were derived from the stress.raw test program
+  published with Free42/Plus42.
+  Used with Thomas Okken's permission (December 2026).
 
 Fonts (src/fonts, embedded in DM42EncoderDecoder.html)
   Inter Tight: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)

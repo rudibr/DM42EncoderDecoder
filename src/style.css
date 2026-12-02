@@ -5,9 +5,9 @@
    COLOUR: graphite case, LCD-paper text, the shift-key orange as the one accent.
    TYPE: Inter Tight for labels, JetBrains Mono for code. LAYOUT: toolbar, two panes, status strip, reference. */
 :root{color-scheme:dark;--bg:#16181a;--case:#1f2225;--pane:#121416;--line:#2e3236;--ink:#e6e3da;--dim:#9a9d9f;--acc:#f0922b;--acch:#ffa443;--onacc:#1a1206;--ok:#7fc79a;--err:#ff7a6b;--warn:#f2c94c;
-  --btn:#2a2e32;--btnb:#3a3f44;--btnh:#33383d;--code:#25292c;--ro:#101213;--ph:#5d6266;--shade:rgba(0,0,0,.6)}
+  --btn:#2a2e32;--btnb:#3a3f44;--btnh:#33383d;--code:#25292c;--ro:#101213;--ph:#5d6266;--tagon:#3a2a12;--shade:rgba(0,0,0,.6)}
 :root[data-theme=light]{color-scheme:light;--bg:#e9ecef;--case:#ffffff;--pane:#fbfbfc;--line:#d3d8dd;--ink:#1c1f22;--dim:#5b6268;--acc:#b45a08;--acch:#9a4c06;--onacc:#ffffff;--ok:#1d7a3e;--err:#c0301f;--warn:#8a6100;
-  --btn:#f1f3f5;--btnb:#c6ccd2;--btnh:#e3e7ea;--code:#eceef1;--ro:#f0f1f3;--ph:#8a9096;--shade:rgba(20,24,28,.45)}
+  --btn:#f1f3f5;--btnb:#c6ccd2;--btnh:#e3e7ea;--code:#eceef1;--ro:#f0f1f3;--ph:#8a9096;--tagon:#fbe3c8;--shade:rgba(20,24,28,.45)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(3vw,14px);background:var(--case);border-bottom:1px solid var(--line)}
@@ -42,6 +42,8 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;
 .ph{flex-wrap:wrap}.ph>span:not(.opts){flex:1}.opts{order:3;flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 18px;margin-top:-2px}.opts .chk{min-height:28px}
 input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px}
 .ro{color:var(--acc)}
+#modeTag{font:600 12px "Inter Tight",sans-serif;padding:3px 8px;border-radius:5px;background:var(--btn);color:var(--dim)}
+#modeTag.on{background:var(--tagon);color:var(--acc)}
 textarea[readonly]{background:var(--ro);cursor:default}
 textarea{width:100%;height:min(66vh,640px);min-height:320px;resize:vertical;border:0;margin:0;padding:12px 14px;background:var(--pane);color:var(--ink);font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:4;white-space:pre;overflow:auto}
 textarea::placeholder{color:var(--ph)}

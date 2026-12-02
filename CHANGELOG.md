@@ -3,6 +3,23 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [3.0.0] - 2026-12-02
+
+Thomas Okken has given permission to use his files, so the Free42-based version is back.
+
+### Changed
+- The instruction table and encoding rules adapted from Free42, and the Plus42 instruction codes, are restored (the code of 0.1.0).
+- Credits: Thomas Okken's files are used with his kind permission.
+
+### Restored (compared with 2.0.0)
+- Plus42 mode: equations, unit values, directories, `GTOL`/`XEQL` and the other Plus42 instructions.
+- The newest Free42 instructions: `TRY`, `TRYX`, `CATCH?`, `PRTRACE`, `ΣN` … `ΣYLNX`, `RE`, `IM`, `CONJ`, `ARG`, `SORT`, `IP→S`,
+  `MENU1`, `PARAMS`, `N→PS`/`PD`/`PQ`, `PS→N`/`PD→N`/`PQ→N`.
+- Synthetic registers 100–127 and shifted key numbers (`KEY -6 GTO 99`, `ASSIGN "X" TO -18`).
+
+### Removed
+- The instruction data from vscode-hp42s-free42 and `tools/extract-instructions.js`.
+
 ## [2.0.0] - 2026-12-02
 
 The encoder/decoder is rebuilt on new instruction data, and the instruction table adapted from Free42's source code is gone.
@@ -52,5 +69,6 @@ First versioned release.
 - Tests: `node tests/run.js` (offline unit tests, own test programs) and `node tests/online.js` (byte-for-byte against Thomas Okken's published program library: 84 files, all exact or equivalent).
 - GitHub Actions run the build check and tests on every pull request; releases are published from the Actions tab (Release → Run workflow) or by pushing a version tag; the page is served with GitHub Pages.
 
+[3.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v3.0.0
 [2.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v2.0.0
 [0.1.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v0.1.0
