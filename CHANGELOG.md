@@ -1,7 +1,33 @@
 # Changelog
 
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
-0.x.y while the tool is young, a new patch number for fixes, a new minor number for new features.
+a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
+
+## [2.0.0] - 2026-12-02
+
+The encoder/decoder is rebuilt on new instruction data, and the instruction table adapted from Free42's source code is gone.
+
+### Changed
+- All instruction data (names, argument forms, byte templates, character set) now comes from Jochen Heilingbrunner's
+  [vscode-hp42s-free42](https://github.com/heilingbrunner/vscode-hp42s-free42) (MIT License). It is extracted by a script,
+  `tools/extract-instructions.js`, into `src/hp42s-data.js`; `src/codec.js` only interprets it.
+- The instruction table adapted from Free42 (`core_tables.cc`, `export_hp42s`) and the Plus42 codes taken from `stress.raw` are removed.
+- Shifted keys are numbered 10–18 (`KEY 15 GTO 99`), as in the data, instead of `-1` to `-9`.
+- Byte `5E` in strings is shown as `↑` (the HP-42S character); `^` is still accepted. Byte `1F` is shown as `■`; `•` is still accepted.
+- Names longer than the HP-42S allows are encoded with a warning. `XSTR` text of any length is split into chunks.
+- Error messages list the forms an instruction accepts, e.g. `STO takes: IND ST L,T,X,Y,Z | … | 00-99`.
+
+### Removed (not in the new data)
+- Plus42 mode, Plus42 instructions, equation and unit literals.
+- The newest Free42 instructions: `TRY`, `TRYX`, `CATCH?`, `PRTRACE`, `ΣN` … `ΣYLNX`, `RE`, `IM`, `CONJ`, `ARG`, `SORT`, `IP→S`,
+  `MENU1`, `PARAMS`, `N→PS`/`PD`/`PQ`, `PS→N`/`PD→N`/`PQ→N`.
+- Synthetic registers 100–127 and negative key numbers.
+
+Files that use any of these still decode and re-encode unchanged; the instructions show as `XROM`/`HEX` lines.
+
+### Tests
+- Every one of the 719 instruction forms is tested (encode → decode → encode).
+- Free42 program library: 71 byte-identical, 8 equivalent, 5 unsupported (Plus42 / newer instructions, still round-tripping), 0 failed.
 
 ## [0.1.0] - 2026-11-29
 
@@ -26,4 +52,5 @@ First versioned release.
 - Tests: `node tests/run.js` (offline unit tests, own test programs) and `node tests/online.js` (byte-for-byte against Thomas Okken's published program library: 84 files, all exact or equivalent).
 - GitHub Actions run the build check and tests on every pull request; releases are published from the Actions tab (Release → Run workflow) or by pushing a version tag; the page is served with GitHub Pages.
 
+[2.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v2.0.0
 [0.1.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v0.1.0
