@@ -219,6 +219,8 @@ textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 .credit{font-size:12px!important}.credit a{color:var(--acc)}
 @media(max-width:520px){.calcBody{padding:14px 12px 18px}.calc{padding:14px}}
 [hidden]{display:none!important}
+.dbox code{font-family:"JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:12px}
+.dbox label.chk{align-items:flex-start;line-height:1.4}.dbox label.chk input{margin-top:2px;flex:none}
 </style>
 </head>
 <body>
@@ -316,6 +318,7 @@ textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
         <label>Rows<input type="number" id="dsRows" min="2" max="60"></label>
         <label>Columns<input type="number" id="dsCols" min="22" max="133"></label>
       </div>
+      <label class="chk"><input type="checkbox" id="grmod"> DM42 graphics (GrMod): a 400 × 240-pixel screen for DM42 programs that use <code>GrMod</code>. Turns on by itself when such a program is loaded.</label>
       <p id="dsNote" class="dnote"></p>
       <label class="chk"><input type="checkbox" id="pcKeys" checked> Use PC keyboard (click the calculator first)</label>
     </div>
@@ -1345,6 +1348,11 @@ setSrc(saved || SAMPLE); doEncode();
     '-': [32], Escape: [33], 0: [34], '.': [35], ',': [35], '\\': [36], '+': [37], g: [28, 6], p: [28, 9] };
 
   let calc = null, starting = null, ann = {}, frame = null, sizeKey = store.get('dm42calcSize') || 'dm42';
+  // DM42 graphics: SwissMicros' DM42 firmware has a variable GrMod; 3 STO "GrMod" switches its screen to
+  // 400 x 240 pixels for PIXEL/AGRAPH. Plus42 has no GrMod, so here the option gives the core a
+  // 401 x 240-pixel display (30 rows x 67 columns) and creates GrMod as an ordinary variable.
+  let grmod = store.get('dm42calcGrMod') === '1';
+  const GRMOD = { rows: 30, cols: 67 };
   const lcd = $('lcd'), ctx = lcd.getContext('2d'), say = h => { $('calcStatus').innerHTML = h; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1391,20 +1399,22 @@ setSrc(saved || SAMPLE); doEncode();
   // ---- display ----
   function geom() {
     const s0 = calc ? calc.size() : { w: 131, h: 80 }, w = s0.w, h = s0.h;
-    const box = H < h ? H : sizeKey === 'hp42s' ? h * 3 : H;
-    const s = Math.max(Math.min(Math.floor(W / w), Math.floor(box / h)), 0) || Math.min(W / w, box / h);
-    return { w, h, s, x: Math.floor((W - w * s) / 2), y: Math.floor((box - h * s) / 2), box };
+    const box = H < h ? H : !grmod && plus42() && sizeKey === 'hp42s' ? h * 3 : H;
+    let s = Math.max(Math.min(Math.floor(W / w), Math.floor(box / h)), 0) || Math.min(W / w, box / h);
+    if (s < 1 && w <= W + 8 && h <= box) s = 1;             // 401 x 240: one pixel per pixel, the canvas 1 px wider
+    const cw = Math.max(W, Math.ceil(w * s));
+    return { w, h, s, cw, x: Math.floor((cw - w * s) / 2), y: Math.floor((box - h * s) / 2), box };
   }
   function paint() {
     const g = geom(), dpr = devicePixelRatio || 1;
-    if (lcd.height !== Math.round(g.box * dpr) || lcd.width !== Math.round(W * dpr)) { lcd.width = Math.round(W * dpr); lcd.height = Math.round(g.box * dpr); lcd.style.height = g.box + 'px'; }
+    if (lcd.height !== Math.round(g.box * dpr) || lcd.width !== Math.round(g.cw * dpr)) { lcd.width = Math.round(g.cw * dpr); lcd.height = Math.round(g.box * dpr); lcd.style.height = g.box + 'px'; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = LCD_BG; ctx.fillRect(0, 0, W, g.box);
+    ctx.fillStyle = LCD_BG; ctx.fillRect(0, 0, g.cw, g.box);
     if (!frame) return;
     ctx.fillStyle = LCD_INK;
     const { bits, w, h } = frame;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
-    $('lcdCap').textContent = `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
+    $('lcdCap').textContent = grmod ? `${w} × ${h} pixels · DM42 graphics (GrMod)` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
   }
   let pending = false;
   const onDisplay = (bits, w, h) => { frame = { bits, w, h }; if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; paint(); }); } };
@@ -1427,16 +1437,19 @@ setSrc(saved || SAMPLE); doEncode();
   // ---- display size ----
   const plus42 = () => $('p42').checked;
   function wantedSize() {
+    if (grmod) return GRMOD;
     if (!plus42() || !SIZES[sizeKey]) return SIZES.dm42;
     if (sizeKey !== 'custom') return SIZES[sizeKey];
     const r = Math.min(Math.max(+$('dsRows').value || 10, 2), 60), c = Math.min(Math.max(+$('dsCols').value || 22, 22), 133);
     return { rows: r, cols: c };
   }
   function syncSizeUi() {
-    const on = plus42();
+    const on = plus42() && !grmod;
+    $('grmod').checked = grmod;
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
-    $('dsNote').textContent = on ? 'Plus42 mode is on: any size can be chosen, and programs can change it with SETDS.' : 'The calculator uses the DM42 screen. Turn on Plus42 mode (at the top of the page) to choose another size.';
+    $('dsNote').textContent = grmod ? 'DM42 graphics is on: the screen is 400 × 240 pixels, as on a DM42 after 3 STO "GrMod".'
+      : on ? 'Plus42 mode is on: any size can be chosen, and programs can change it with SETDS.' : 'The calculator uses the DM42 screen. Turn on Plus42 mode (at the top of the page) to choose another size.';
   }
   function applySize() {
     syncSizeUi();
@@ -1450,8 +1463,19 @@ setSrc(saved || SAMPLE); doEncode();
   $('dsSize').addEventListener('change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });
   for (const id of ['dsRows', 'dsCols']) $(id).addEventListener('change', () => { store.set('dm42calcRows', $('dsRows').value); store.set('dm42calcCols', $('dsCols').value); applySize(); });
   $('p42').addEventListener('change', applySize);
+  // Creates GrMod (from X) by typing  EXIT EXIT STO ENTER G r M o d ENTER  as a person would.
+  function makeGrModVar() {
+    if (!calc || ann.run) return;
+    for (const k of [33, 33, 7, 13, ...Array.from('GrMod', ch => 1024 + ch.charCodeAt(0)), 13]) { calc.keydown(k); calc.keyup(); }
+  }
+  function setGrMod(on) {
+    grmod = on; store.set('dm42calcGrMod', on ? '1' : '0');
+    applySize();
+    if (on) makeGrModVar();
+  }
+  $('grmod').addEventListener('change', async () => { await start(); setGrMod($('grmod').checked); $('calcBody').focus({ preventScroll: true }); });
   function onSizeRequest(rows, cols) { // SETDS from a program or the keyboard: only in Plus42 mode
-    if (!plus42()) { applySize(); return; }
+    if (!plus42() || grmod) { applySize(); return; }
     sizeKey = 'custom'; $('dsRows').value = rows; $('dsCols').value = cols; store.set('dm42calcSize', sizeKey); applySize();
   }
 
@@ -1504,15 +1528,18 @@ setSrc(saved || SAMPLE); doEncode();
     if (e.errors.length) { say(`<span class="err">${e.errors.length} line${e.errors.length > 1 ? 's' : ''} could not be encoded; fix ${e.errors.length > 1 ? 'them' : 'it'} first (see the status above after Encode).</span>`); return; }
     await start(); if (!calc) return;
     calc.importRaw(e.bytes);
+    const usesGrMod = /"GrMod"/.test(e.progs.flatMap(p => p.lines.map(l => l.text)).join('\n'));
+    if (usesGrMod) setGrMod(true);
     const names = e.progs.map(p => (p.lines.find(l => /^LBL "/.test(l.text)) || { text: 'END' }).text.replace(/^LBL /, ''));
-    say(`Loaded ${e.progs.length} program${e.progs.length > 1 ? 's' : ''} (${e.bytes.length} bytes): ${esc(names.join(', '))}. Press XEQ and pick it from the menu.`);
+    say(`Loaded ${e.progs.length} program${e.progs.length > 1 ? 's' : ''} (${e.bytes.length} bytes): ${esc(names.join(', '))}. Press XEQ and pick it from the menu.` +
+      (usesGrMod ? ' It uses the DM42\'s GrMod graphics, so <b>DM42 graphics</b> is now on.' : ''));
     $('calcBody').focus({ preventScroll: true });
   });
   $('calcReset').addEventListener('click', async () => {
     await start(); if (!calc) return;
     if (!$('calcReset').dataset.armed) { $('calcReset').dataset.armed = 1; $('calcReset').textContent = 'Click again to clear memory'; setTimeout(() => { delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator'; }, 3000); return; }
     delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator';
-    const s = wantedSize(); calc.reset(s.rows, s.cols); applySize();
+    const s = wantedSize(); calc.reset(s.rows, s.cols); applySize(); if (grmod) makeGrModVar();
     say('Calculator reset: memory cleared.');
   });
   $('calcCopy').addEventListener('click', async () => {

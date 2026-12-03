@@ -91,3 +91,5 @@ textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 .credit{font-size:12px!important}.credit a{color:var(--acc)}
 @media(max-width:520px){.calcBody{padding:14px 12px 18px}.calc{padding:14px}}
 [hidden]{display:none!important}
+.dbox code{font-family:"JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:12px}
+.dbox label.chk{align-items:flex-start;line-height:1.4}.dbox label.chk input{margin-top:2px;flex:none}
