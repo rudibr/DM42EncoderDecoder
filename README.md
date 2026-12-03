@@ -1,12 +1,16 @@
 # DM42EncoderDecoder
 
 A single-file, in-browser encoder/decoder for SwissMicros DM42 / Free42 / HP-42S programs (and Plus42).
-It turns program listings into `.raw` files the calculator can load, and `.raw` files back into listings.
+It turns program listings into `.raw` files the calculator can load, and `.raw` files back into listings,
+and has a built-in **Plus42 calculator** to run them right away.
 
 - **Use it online:** https://rudibr.github.io/DM42EncoderDecoder/
-- **Or offline:** download `DM42EncoderDecoder.html` from the [latest release](https://github.com/rudibr/DM42EncoderDecoder/releases/latest) and open it in any browser. It needs no server and makes no network requests.
+- **Or offline:** download `DM42EncoderDecoder.html` and `plus42.wasm` from the [latest release](https://github.com/rudibr/DM42EncoderDecoder/releases/latest),
+  put them in the same folder and open the HTML file in any browser. The encoder/decoder needs nothing else;
+  `plus42.wasm` is only needed for the calculator. Some browsers do not let a page opened from disk load files,
+  so for the calculator offline, open the folder through a local web server (for example `python3 -m http.server`).
 
-![Typing and encoding a program, hiding comments and line numbers, saving a .raw and opening a .raw file (v3.0.0, whole window)](docs/demo.gif)
+![Typing and encoding a program, saving a .raw, resizing the boxes with the splitter, and running the program on the built-in Plus42 calculator (v4.0.0, whole window)](docs/demo.gif)
 
 ## Using it
 
@@ -16,7 +20,10 @@ It turns program listings into `.raw` files the calculator can load, and `.raw` 
 - **Open file / drag and drop:** `.raw` files are decoded; text listings (`.txt`) are encoded.
 - **Save .raw / Save .txt:** download the program for the calculator, or as text.
 - **Hide comments / Hide line numbers** (on each pane): display-only filters. Encoding always uses the full text, and a pane is read-only while something is hidden. Copy and Save .txt take what is shown, so they also export a clean listing.
+- **Splitter:** drag the bar under the two boxes to make them taller or shorter (or focus it and use the arrow keys).
+  The height is remembered; double-click the bar to reset it.
 - **Plus42 mode:** for Plus42 programs (see below). Off by default.
+- **Show Plus42 Calculator:** a calculator below the boxes (see below). Hidden until you open it.
 - **☀ Light / ☾ Dark** switches the colour theme; **ⓘ About & Credits** has a short guide, credits and the licence.
 
 ### Listing syntax
@@ -50,6 +57,28 @@ Tick **Plus42 mode** for Plus42 listings. It changes three things:
 Plus42 mode is off by default and not remembered between visits. Decoding a `.raw` with Plus42 equations,
 units or the Plus42 `↑` turns it on for that session.
 
+## The Plus42 calculator
+
+Press **Show Plus42 Calculator** under the status bar. The calculator is the real
+[Plus42](https://thomasokken.com/plus42/) by Thomas Okken, compiled to WebAssembly unchanged (`plus42.wasm`,
+about 3 MB to download, fetched the first time the calculator is shown), so it calculates exactly like Plus42
+and the DM42 (34-digit decimal).
+
+- **Load program into calculator** puts the program in the left box straight into the calculator's memory.
+  Then press **XEQ** and pick it from the menu.
+- **DM42 screen and keyboard:** the 400 × 240 screen, the six softkeys under it (clicking a menu label on the screen
+  works too) and the HP-42S keyboard.
+- **PC keyboard:** click the calculator, then type. The keys follow Plus42's default key map (digits, Enter,
+  Backspace, Esc = EXIT, F1–F6 = softkeys, letters directly in ALPHA mode).
+- **Display size:** the DM42 screen, unless **Plus42 mode** is on: then a medium or small font, the HP-42S 2-line
+  display or any rows × columns can be chosen, and programs can change it with `SETDS`.
+- **DM42 graphics (GrMod):** DM42 programs that draw with `3 STO "GrMod"` (a DM42 firmware feature that Free42
+  and Plus42 don't have) work too: the screen switches to 400 × 240 pixels while `GrMod` is 2 or 3 and back to the
+  normal display at 0. This turns on by itself when a loaded program uses `GrMod`.
+- **Memory** is kept in the browser between visits; **Reset calculator** clears it.
+
+How it is built: [`calc/README.md`](calc/README.md).
+
 ## Development
 
 The page is built from the files in `src/`:
@@ -58,6 +87,8 @@ The page is built from the files in `src/`:
 |---|---|
 | `src/codec.js` | the encoder/decoder: instruction table, listing parser, byte encoding and decoding |
 | `src/ui.js` | the page logic |
+| `src/plus42.js`, `src/calc.js` | the calculator: the JavaScript side of the Plus42 shell, and the calculator on the page |
+| `plus42.wasm` | Plus42 compiled to WebAssembly; built with `calc/build.sh` (see [`calc/README.md`](calc/README.md)) |
 | `src/style.css`, `src/index.html` | styles and page template |
 | `src/fonts/` | the embedded fonts and their licences |
 
@@ -80,7 +111,7 @@ from the Actions tab. Every push to `main` publishes the page with GitHub Pages.
 
 **Releases.** The version is in `package.json` and shown on the page. To release: update the version in `package.json`
 and add its section to `CHANGELOG.md`, merge, then open the **Actions** tab → **Release** → **Run workflow** (on `main`).
-GitHub Actions builds, tests, creates the tag and publishes the release with the HTML file attached.
+GitHub Actions builds, tests, creates the tag and publishes the release with the HTML file and `plus42.wasm` attached.
 Pushing a tag such as `v0.2.0` does the same; a release created on GitHub's website gets the HTML file attached.
 
 ## Credits
@@ -90,7 +121,8 @@ Pushing a tag such as `v0.2.0` does the same; a release created on GitHub's webs
   the Plus42 instruction codes come from his `stress.raw`. His [program library](https://thomasokken.com/free42/42progs/)
   is the reference for the byte-for-byte test (`tests/online.js`, which downloads it when run); the DPLOT example on his
   [txt2raw](https://thomasokken.com/free42/unsupported/txt2raw/) page was the first reference.
-  His files are used with his kind permission.
+  His files are used with his kind permission. The calculator is his [Plus42](https://thomasokken.com/plus42/)
+  ([source](https://codeberg.org/thomasokken/plus42desktop)), compiled for the browser unchanged, also with his permission.
 - **Joseph K. Horn**, for the [HP-42S hex table](https://www.finseth.com/hpdata/hp42s.php) used to check byte codes.
 - **Eddie Shore** ([blog](https://edspi31415.blogspot.com/)) and [HP Museum forum](https://www.hpmuseum.org/forum/) contributors, whose published programs were used to check early versions.
 - The authors of the programs in Thomas Okken's library, which the online test checks against.
@@ -104,4 +136,4 @@ Created by **Rudi Bjørn Rasmussen** ([rudibr](https://github.com/rudibr)), writ
 Copyright © 2026 Rudi Bjørn Rasmussen.
 This program is free software: you can redistribute it and/or modify it under the terms of the
 GNU General Public License, version 2 ([LICENSE](LICENSE)). It comes with no warranty.
-Parts are adapted from Free42, © 2004–2026 Thomas Okken, also GPLv2. See [NOTICE](NOTICE) for details, including the font licences.
+Parts are adapted from Free42, and the calculator is Plus42, both © 2004–2026 Thomas Okken, also GPLv2. See [NOTICE](NOTICE) for details, including the font licences.

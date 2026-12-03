@@ -3,6 +3,20 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.0.0] - 2026-12-03
+
+### Added
+- **Plus42 calculator** under the encoder, collapsed by default (**Show Plus42 Calculator**). It is Thomas Okken's
+  Plus42, compiled to WebAssembly unchanged (`plus42.wasm`, downloaded only when the calculator is shown), with his permission.
+  - **Load program into calculator** puts the encoded program straight into its memory.
+  - DM42 400 × 240 screen, six softkeys, HP-42S keyboard, PC keyboard (Plus42's key map), memory kept in the browser.
+  - Display size can be changed in Plus42 mode (also by `SETDS`).
+  - **DM42 graphics (GrMod):** programs that use the DM42 firmware's `GrMod` work; the screen follows its value.
+- **Splitter** under the listing and hex boxes to make them taller or shorter (remembered; double-click resets).
+
+### Changed
+- Releases and the website now include `plus42.wasm` next to `DM42EncoderDecoder.html`.
+
 ## [3.0.0] - 2026-12-02
 
 Thomas Okken has given permission to use his files, so the Free42-based version is back.
@@ -69,6 +83,7 @@ First versioned release.
 - Tests: `node tests/run.js` (offline unit tests, own test programs) and `node tests/online.js` (byte-for-byte against Thomas Okken's published program library: 84 files, all exact or equivalent).
 - GitHub Actions run the build check and tests on every pull request; releases are published from the Actions tab (Release → Run workflow) or by pushing a version tag; the page is served with GitHub Pages.
 
+[4.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v4.0.0
 [3.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v3.0.0
 [2.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v2.0.0
 [0.1.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v0.1.0

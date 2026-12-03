@@ -29,6 +29,7 @@ jobs:
           mkdir _site
           cp DM42EncoderDecoder.html _site/index.html
           cp DM42EncoderDecoder.html _site/DM42EncoderDecoder.html
+          cp plus42.wasm _site/plus42.wasm
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

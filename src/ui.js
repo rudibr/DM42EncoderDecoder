@@ -228,3 +228,29 @@ $('sample').addEventListener('click', () => { setSrc(SAMPLE); doEncode(); });
 let saved = null; try { saved = localStorage.getItem('dm42src'); } catch {}
 setSrc(saved || SAMPLE); doEncode();
 }
+
+// ---- splitter: drag (or arrow keys) to set the height of both text boxes ----
+(() => {
+  const split = document.getElementById('split'), root = document.documentElement;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  const cur = () => document.getElementById('src').getBoundingClientRect().height;
+  const clamp = h => Math.round(Math.max(120, Math.min(h, Math.max(160, innerHeight * 0.9))));
+  const set = (h, save = true) => { h = clamp(h); root.style.setProperty('--paneH', h + 'px'); split.setAttribute('aria-valuenow', h); if (save) store.set('dm42paneH', h); };
+  const saved = +store.get('dm42paneH'); if (saved) set(saved, false);
+  split.setAttribute('aria-valuemin', 120); split.setAttribute('aria-valuemax', Math.round(innerHeight * 0.9));
+  let y0 = 0, h0 = 0;
+  split.addEventListener('pointerdown', e => {
+    e.preventDefault(); split.setPointerCapture(e.pointerId);
+    y0 = e.clientY; h0 = cur(); split.classList.add('drag'); document.body.classList.add('resizing');
+  });
+  split.addEventListener('pointermove', e => { if (split.classList.contains('drag')) set(h0 + e.clientY - y0, false); });
+  const end = () => { if (!split.classList.contains('drag')) return; split.classList.remove('drag'); document.body.classList.remove('resizing'); set(cur()); };
+  split.addEventListener('pointerup', end); split.addEventListener('pointercancel', end);
+  split.addEventListener('dblclick', () => { root.style.removeProperty('--paneH'); try { localStorage.removeItem('dm42paneH'); } catch {} });
+  split.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 100 : 20, k = e.key;
+    if (k === 'ArrowUp') set(cur() - step); else if (k === 'ArrowDown') set(cur() + step);
+    else if (k === 'Home') set(120); else if (k === 'End') set(innerHeight * 0.9); else return;
+    e.preventDefault();
+  });
+})();

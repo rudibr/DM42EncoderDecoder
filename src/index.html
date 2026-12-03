@@ -29,6 +29,8 @@
       <li><b>Press Save .raw</b> and copy the file to the calculator (on the DM42: USB disk, then load the program from the file menu).</li>
       <li><b>To read a program</b>, open a <code>.raw</code> file or paste hex in the right pane and press <b>← Decode</b>.</li>
       <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
+      <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
+      <li><b>Show Plus42 Calculator</b> opens a real Plus42 (DM42 screen and keyboard) under the boxes. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu. DM42 programs that use <code>GrMod</code> graphics work too.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it.</li>
     </ol>
 
@@ -39,7 +41,7 @@
 
     <h3>Credits</h3>
     <ul>
-      <li><b>Thomas Okken</b>, author of <a href="https://thomasokken.com/free42/">Free42</a> and <a href="https://thomasokken.com/plus42/">Plus42</a>. The instruction table and the encoding rules are adapted from Free42's source code (<code>core_tables.cc</code> and <code>export_hp42s</code>, GPL); the Plus42 instruction codes come from his <code>stress.raw</code> test file. His <a href="https://thomasokken.com/free42/42progs/">program library</a> is the reference for the byte-for-byte test, which downloads it when run; the DPLOT example on his <a href="https://thomasokken.com/free42/unsupported/txt2raw/">txt2raw</a> page was the first reference. His files are used with his kind permission. This tool would not exist without his work.</li>
+      <li><b>Thomas Okken</b>, author of <a href="https://thomasokken.com/free42/">Free42</a> and <a href="https://thomasokken.com/plus42/">Plus42</a>. The instruction table and the encoding rules are adapted from Free42's source code (<code>core_tables.cc</code> and <code>export_hp42s</code>, GPL); the Plus42 instruction codes come from his <code>stress.raw</code> test file. His <a href="https://thomasokken.com/free42/42progs/">program library</a> is the reference for the byte-for-byte test, which downloads it when run; the DPLOT example on his <a href="https://thomasokken.com/free42/unsupported/txt2raw/">txt2raw</a> page was the first reference. His files are used with his kind permission. The calculator below the encoder is his Plus42, compiled for the browser unchanged, also with his permission (source and build script: <code>calc/</code> in the repository). It includes the Intel Decimal Floating-Point Math Library, © 2011 Intel Corp. (BSD licence). This tool would not exist without his work.</li>
       <li><b>Joseph K. Horn</b>, for the <a href="https://www.finseth.com/hpdata/hp42s.php">HP-42S hex table</a> used to check the byte codes.</li>
       <li><b>Eddie Shore</b> (<a href="https://edspi31415.blogspot.com/">Eddie's Math and Calculator Blog</a>) and contributors to the <a href="https://www.hpmuseum.org/forum/">HP Museum forum</a>, whose published programs were used to check early versions.</li>
       <li>The authors of the programs in Thomas Okken's library, including the Plus42 programs used to test Plus42 mode.</li>
@@ -79,7 +81,42 @@
     <textarea id="hex" spellcheck="false" placeholder="Hex appears here after Encode. You can also paste hex and press Decode."></textarea>
   </section>
 </main>
+<div id="split" class="split" role="separator" aria-orientation="horizontal" tabindex="0" aria-controls="src hex" aria-label="Drag to make the listing and hex boxes taller or shorter (arrow keys work too; double-click resets)" title="Drag to resize · double-click to reset"><span></span></div>
 <div id="status" role="status" aria-live="polite"><span class="ok">Ready.</span></div>
+<div class="calcbar"><button type="button" id="calcToggle" aria-expanded="false" aria-controls="calcSec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Show Plus42 Calculator</span></button></div>
+<section class="calc" id="calcSec" aria-labelledby="calcTitle" hidden>
+  <div class="calcBody" id="calcBody" tabindex="0" aria-label="Calculator. With PC keyboard on, type here.">
+    <div class="annun" aria-hidden="true"><span id="an_updn">▲▼</span><span id="an_shf">⇧</span><span id="an_prt">PRT</span><span id="an_run">RUN</span><span id="an_rad">RAD</span></div>
+    <div class="lcdwrap"><canvas id="lcd" width="400" height="240" aria-label="Calculator display"></canvas>
+      <button type="button" class="pri" id="calcStart">Start calculator</button></div>
+    <div id="lcdCap" class="lcdcap">400 × 240 · DM42 screen</div>
+    <div class="krow six soft"><div class="ck"><span class="cs"></span><button type="button" data-soft="1" aria-label="Softkey 1"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="2" aria-label="Softkey 2"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="3" aria-label="Softkey 3"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="4" aria-label="Softkey 4"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="5" aria-label="Softkey 5"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="6" aria-label="Softkey 6"></button></div></div>
+    <div id="calcKeys"></div>
+  </div>
+  <div class="calcSide">
+    <span class="badge">New in 4.0</span>
+    <h2 id="calcTitle">Run it on a calculator</h2>
+    <p>The encoded program goes straight into a real Plus42, running in this page with the DM42's 400 × 240 screen and its six softkeys. No file to save and import: press <b>Load program into calculator</b>, then XEQ.</p>
+    <div class="cbtns">
+      <button type="button" class="pri" id="calcLoad">Load program into calculator</button>
+      <button type="button" id="calcReset">Reset calculator</button>
+      <button type="button" id="calcCopy">Copy X</button>
+    </div>
+    <div class="dbox">
+      <div class="dh">Display</div>
+      <div class="drow">
+        <label>Size<select id="dsSize"></select></label>
+        <label>Rows<input type="number" id="dsRows" min="2" max="60"></label>
+        <label>Columns<input type="number" id="dsCols" min="22" max="133"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="grmod"> <span>DM42 graphics (GrMod): a 400 × 240-pixel screen for DM42 programs that use <code>GrMod</code>. Turns on by itself when such a program is loaded.</span></label>
+      <p id="dsNote" class="dnote"></p>
+      <label class="chk"><input type="checkbox" id="pcKeys" checked> Use PC keyboard (click the calculator first)</label>
+    </div>
+    <div id="calcStatus" class="cstatus" role="status" aria-live="polite">The calculator (about 3 MB) is downloaded the first time you start it. Memory and programs are kept in this browser.</div>
+    <p class="credit">Calculator: <a href="https://thomasokken.com/plus42/">Plus42</a> © 2004–2026 Thomas Okken, GNU GPL v2, compiled for the browser unchanged. Keys on the PC keyboard follow Plus42's default key map.</p>
+  </div>
+</section>
 <section class="ref">
   <h2>Listing syntax</h2>
   <div class="grid">
@@ -101,6 +138,12 @@
 </script>
 <script>
 /*{{UI}}*/
+</script>
+<script>
+/*{{PLUS42}}*/
+</script>
+<script>
+/*{{CALC}}*/
 </script>
 </body>
 </html>
