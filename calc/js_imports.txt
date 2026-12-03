@@ -9,3 +9,4 @@ js_message
 js_powerdown
 js_print
 js_set_skin_mode
+js_grmod
