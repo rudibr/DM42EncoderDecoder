@@ -84,15 +84,18 @@ status.addEventListener('click', ev => {
 });
 
 // ---- files in ----
-async function loadFile(f) {
+// as: 'txt' (a listing: encode it), 'raw' (program bytes: decode them), or undefined (guess from name and contents)
+async function loadFile(f, as) {
   if (!f) return;
   const buf = new Uint8Array(await f.arrayBuffer());
-  const textLike = /\.(txt|42s|free42|hp42s|lst)$/i.test(f.name) ||
+  const textLike = as ? as === 'txt' : /\.(txt|42s|free42|hp42s|lst)$/i.test(f.name) ||
     (!/\.raw$/i.test(f.name) && !buf.some(b => b < 9 || (b > 13 && b < 32)));
   if (textLike) { setSrc(new TextDecoder().decode(buf)); render(); doEncode(); say(status.innerHTML.replace('Encoded', 'Loaded ' + esc(f.name) + ' and encoded')); }
   else showDecoded(buf, f.name);
 }
 $('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+$('fileTxt').addEventListener('change', e => { loadFile(e.target.files[0], 'txt'); e.target.value = ''; });
+$('fileRaw').addEventListener('change', e => { loadFile(e.target.files[0], 'raw'); e.target.value = ''; });
 for (const t of [src, hex]) {
   t.addEventListener('dragover', e => { e.preventDefault(); t.classList.add('drag'); });
   t.addEventListener('dragleave', () => t.classList.remove('drag'));

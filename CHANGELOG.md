@@ -3,6 +3,13 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.1.0] - 2026-12-03
+
+### Added
+- **Load .txt** and **Load .raw** buttons next to Save .raw / Save .txt. Each opens a file selector for that kind of file:
+  Load .txt opens a listing and encodes it, Load .raw opens a program file and decodes it.
+  Open file… (any of them) and drag and drop work as before.
+
 ## [4.0.0] - 2026-12-03
 
 ### Added
@@ -83,6 +90,7 @@ First versioned release.
 - Tests: `node tests/run.js` (offline unit tests, own test programs) and `node tests/online.js` (byte-for-byte against Thomas Okken's published program library: 84 files, all exact or equivalent).
 - GitHub Actions run the build check and tests on every pull request; releases are published from the Actions tab (Release → Run workflow) or by pushing a version tag; the page is served with GitHub Pages.
 
+[4.1.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v4.1.0
 [4.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v4.0.0
 [3.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v3.0.0
 [2.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v2.0.0

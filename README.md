@@ -17,7 +17,8 @@ and has a built-in **Plus42 calculator** to run them right away.
 - **Left:** the program listing, with line numbers and a `0000 { n-Byte Prgm }` header.
 - **Right:** the raw bytes as hex, one line per instruction.
 - **Encode →** (Ctrl+Enter) turns the listing into bytes and renumbers it. **← Decode** turns hex back into a listing.
-- **Open file / drag and drop:** `.raw` files are decoded; text listings (`.txt`) are encoded.
+- **Load .txt / Load .raw:** open a listing (encoded) or a program file (decoded); each button's file selector shows only that kind of file.
+- **Open file / drag and drop:** any of them: `.raw` files are decoded; text listings (`.txt`) are encoded.
 - **Save .raw / Save .txt:** download the program for the calculator, or as text.
 - **Hide comments / Hide line numbers** (on each pane): display-only filters. Encoding always uses the full text, and a pane is read-only while something is hidden. Copy and Save .txt take what is shown, so they also export a clean listing.
 - **Splitter:** drag the bar under the two boxes to make them taller or shorter (or focus it and use the arrow keys).
