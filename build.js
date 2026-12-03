@@ -26,6 +26,9 @@ const header = `
   Copyright (C) 2026 Rudi Bjørn Rasmussen
   The instruction table and encoding rules are adapted from Free42,
   Copyright (C) 2004-2026 Thomas Okken, https://thomasokken.com/free42/
+  The calculator (plus42.wasm, loaded from the same folder) is the Plus42
+  core, Copyright (C) 2004-2026 Thomas Okken, https://thomasokken.com/plus42/,
+  compiled for WebAssembly unchanged; see calc/ in the repository.
 
   This program is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License, version 2, as
@@ -46,7 +49,9 @@ const html = fill(src('index.html'))
   .replace('/*{{FONTS}}*/', () => fonts)
   .replace('/*{{STYLE}}*/', () => fill(src('style.css')).trimEnd())
   .replace('/*{{CODEC}}*/', () => fill(src('codec.js')).replace(/\nif \(typeof module[^\n]*\n?$/, '\n').trimEnd())
-  .replace('/*{{UI}}*/', () => fill(src('ui.js')).trimEnd());
+  .replace('/*{{UI}}*/', () => fill(src('ui.js')).trimEnd())
+  .replace('/*{{PLUS42}}*/', () => src('plus42.js').trimEnd())
+  .replace('/*{{CALC}}*/', () => fill(src('calc.js')).trimEnd());
 if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error('unfilled placeholder: ' + html.match(/\{\{[A-Z_]+\}\}/)[0]);
 
 if (process.argv.includes('--check')) {
