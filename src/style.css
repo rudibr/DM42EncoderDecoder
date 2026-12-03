@@ -93,3 +93,17 @@ textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 [hidden]{display:none!important}
 .dbox code{font-family:"JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:12px}
 .dbox label.chk{align-items:flex-start;line-height:1.4}.dbox label.chk input{margin-top:2px;flex:none}
+
+/* splitter under the two panes: sets the height of both text boxes */
+:root{--paneH:min(66vh,640px)}
+main textarea{height:var(--paneH);min-height:120px;resize:none}
+.split{display:flex;align-items:center;justify-content:center;height:14px;margin:-8px max(3vw,14px) 6px;cursor:row-resize;touch-action:none;border-radius:6px;outline:none}
+.split span{width:64px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
+.split:hover span,.split.drag span,.split:focus-visible span{background:var(--acc);width:96px}
+.split:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
+@media(max-width:820px){main textarea{height:var(--paneH)}:root{--paneH:46vh}}
+/* calculator toggle */
+.calcbar{margin:14px max(3vw,14px) 0}
+#calcToggle{gap:8px}#calcToggle svg{color:var(--acc)}
+#calcToggle[aria-expanded=true]{background:var(--tagon);border-color:var(--acc)}

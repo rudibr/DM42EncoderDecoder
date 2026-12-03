@@ -16,6 +16,15 @@ Free42
   published with Free42/Plus42.
   Used with Thomas Okken's permission (December 2026).
 
+Plus42 calculator (plus42.wasm)
+  The Plus42 core, Copyright (C) 2004-2026 Thomas Okken, licensed under the GNU
+  General Public License, version 2 (https://thomasokken.com/plus42/, source:
+  https://codeberg.org/thomasokken/plus42desktop), compiled to WebAssembly
+  unchanged with the browser shell in calc/. Used with his permission.
+  It contains the Intel Decimal Floating-Point Math Library 2.0 Update 1,
+  Copyright (c) 2011, Intel Corp., under the BSD-style licence in
+  calc/LICENSE-IntelRDFPMathLib.txt.
+
 Fonts (src/fonts, embedded in DM42EncoderDecoder.html)
   Inter Tight: Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
   JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)

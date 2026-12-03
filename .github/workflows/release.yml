@@ -1,4 +1,4 @@
-# Publishes a GitHub Release with DM42EncoderDecoder.html attached and the version's CHANGELOG section as notes.
+# Publishes a GitHub Release with DM42EncoderDecoder.html and plus42.wasm attached and the version's CHANGELOG section as notes.
 #
 # Two ways to start it:
 #   - Actions tab → "Release" → "Run workflow" (on main): releases the version in package.json and creates its tag.
@@ -42,12 +42,12 @@ jobs:
         run: |
           tag="${{ steps.v.outputs.tag }}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag exists: attaching DM42EncoderDecoder.html"
-            gh release upload "$tag" DM42EncoderDecoder.html --clobber
+            echo "Release $tag exists: attaching DM42EncoderDecoder.html and plus42.wasm"
+            gh release upload "$tag" DM42EncoderDecoder.html plus42.wasm --clobber
           else
             # --target creates the tag on this commit when it does not exist yet (Run workflow);
             # when the tag was pushed it already exists and points here.
-            gh release create "$tag" DM42EncoderDecoder.html --target "$GITHUB_SHA" \
+            gh release create "$tag" DM42EncoderDecoder.html plus42.wasm --target "$GITHUB_SHA" \
               --title "DM42EncoderDecoder $tag" --notes-file notes.md
           fi
           echo "### Released $tag" >> "$GITHUB_STEP_SUMMARY"

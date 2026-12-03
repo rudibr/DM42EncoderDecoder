@@ -242,6 +242,12 @@
     try { await navigator.clipboard.writeText(x); say('Copied X (or the ALPHA register) to the clipboard.'); } catch { say(esc(x)); }
   });
   syncSizeUi(); paint();
-  // start straight away if the calculator was used before
-  if (store.get('dm42calcState')) start();
+  // ---- show / hide: collapsed by default; plus42.wasm is only downloaded once the calculator is shown ----
+  $('calcToggle').addEventListener('click', () => {
+    const show = $('calcSec').hidden;
+    $('calcSec').hidden = !show;
+    $('calcToggle').setAttribute('aria-expanded', show);
+    $('calcToggle').querySelector('span').textContent = show ? 'Hide Plus42 Calculator' : 'Show Plus42 Calculator';
+    if (show) { start(); $('calcSec').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }
+  });
 })();
