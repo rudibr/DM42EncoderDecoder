@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.0.0
+  DM42EncoderDecoder 4.1.0
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -239,13 +239,13 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 </head>
 <body>
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.0.0</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.1.0</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.0.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.1.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -254,7 +254,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>Write or paste a listing</b> in the left pane, or open a <code>.txt</code> file. Line numbers and the <code>{ n-Byte Prgm }</code> header are optional.</li>
       <li><b>Press Encode →</b> (or Ctrl+Enter). The listing is renumbered, the byte count is calculated and the hex appears on the right. Lines that can't be encoded are listed in the status bar; click one to jump to it.</li>
       <li><b>Press Save .raw</b> and copy the file to the calculator (on the DM42: USB disk, then load the program from the file menu).</li>
-      <li><b>To read a program</b>, open a <code>.raw</code> file or paste hex in the right pane and press <b>← Decode</b>.</li>
+      <li><b>To read a program</b>, press <b>Load .raw</b> (or Open file…) or paste hex in the right pane and press <b>← Decode</b>. <b>Load .txt</b> opens a listing and encodes it.</li>
       <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 (DM42 screen and keyboard) under the boxes. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu. DM42 programs that use <code>GrMod</code> graphics work too.</li>
@@ -280,7 +280,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.0.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.1.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>
@@ -293,6 +293,8 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
   <label class="chk" title="Plus42 listings: ↑ in strings is byte 1E, 'A*B' and `A*B` as an instruction are equations, 12_km is a unit value. Off by default."><input type="checkbox" id="p42"> Plus42 mode</label>
   <span id="modeTag" aria-live="polite">DM42</span>
   <span class="sep"></span>
+  <label class="btn" title="Open a program listing (.txt) and encode it">Load .txt<input type="file" id="fileTxt" accept=".txt,.42s,.free42,.hp42s,.lst,text/plain"></label>
+  <label class="btn" title="Open a program file (.raw) and decode it">Load .raw<input type="file" id="fileRaw" accept=".raw"></label>
   <button id="saveRaw">Save .raw</button>
   <button id="saveTxt">Save .txt</button>
   <button id="sample">Load example</button>
@@ -971,15 +973,18 @@ status.addEventListener('click', ev => {
 });
 
 // ---- files in ----
-async function loadFile(f) {
+// as: 'txt' (a listing: encode it), 'raw' (program bytes: decode them), or undefined (guess from name and contents)
+async function loadFile(f, as) {
   if (!f) return;
   const buf = new Uint8Array(await f.arrayBuffer());
-  const textLike = /\.(txt|42s|free42|hp42s|lst)$/i.test(f.name) ||
+  const textLike = as ? as === 'txt' : /\.(txt|42s|free42|hp42s|lst)$/i.test(f.name) ||
     (!/\.raw$/i.test(f.name) && !buf.some(b => b < 9 || (b > 13 && b < 32)));
   if (textLike) { setSrc(new TextDecoder().decode(buf)); render(); doEncode(); say(status.innerHTML.replace('Encoded', 'Loaded ' + esc(f.name) + ' and encoded')); }
   else showDecoded(buf, f.name);
 }
 $('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+$('fileTxt').addEventListener('change', e => { loadFile(e.target.files[0], 'txt'); e.target.value = ''; });
+$('fileRaw').addEventListener('change', e => { loadFile(e.target.files[0], 'raw'); e.target.value = ''; });
 for (const t of [src, hex]) {
   t.addEventListener('dragover', e => { e.preventDefault(); t.classList.add('drag'); });
   t.addEventListener('dragleave', () => t.classList.remove('drag'));

@@ -27,7 +27,7 @@
       <li><b>Write or paste a listing</b> in the left pane, or open a <code>.txt</code> file. Line numbers and the <code>{ n-Byte Prgm }</code> header are optional.</li>
       <li><b>Press Encode →</b> (or Ctrl+Enter). The listing is renumbered, the byte count is calculated and the hex appears on the right. Lines that can't be encoded are listed in the status bar; click one to jump to it.</li>
       <li><b>Press Save .raw</b> and copy the file to the calculator (on the DM42: USB disk, then load the program from the file menu).</li>
-      <li><b>To read a program</b>, open a <code>.raw</code> file or paste hex in the right pane and press <b>← Decode</b>.</li>
+      <li><b>To read a program</b>, press <b>Load .raw</b> (or Open file…) or paste hex in the right pane and press <b>← Decode</b>. <b>Load .txt</b> opens a listing and encodes it.</li>
       <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 (DM42 screen and keyboard) under the boxes. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu. DM42 programs that use <code>GrMod</code> graphics work too.</li>
@@ -66,6 +66,8 @@
   <label class="chk" title="Plus42 listings: ↑ in strings is byte 1E, 'A*B' and `A*B` as an instruction are equations, 12_km is a unit value. Off by default."><input type="checkbox" id="p42"> Plus42 mode</label>
   <span id="modeTag" aria-live="polite">DM42</span>
   <span class="sep"></span>
+  <label class="btn" title="Open a program listing (.txt) and encode it">Load .txt<input type="file" id="fileTxt" accept=".txt,.42s,.free42,.hp42s,.lst,text/plain"></label>
+  <label class="btn" title="Open a program file (.raw) and decode it">Load .raw<input type="file" id="fileRaw" accept=".raw"></label>
   <button id="saveRaw">Save .raw</button>
   <button id="saveTxt">Save .txt</button>
   <button id="sample">Load example</button>
