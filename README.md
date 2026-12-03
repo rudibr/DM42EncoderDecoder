@@ -6,7 +6,7 @@ It turns program listings into `.raw` files the calculator can load, and `.raw` 
 - **Use it online:** https://rudibr.github.io/DM42EncoderDecoder/
 - **Or offline:** download `DM42EncoderDecoder.html` from the [latest release](https://github.com/rudibr/DM42EncoderDecoder/releases/latest) and open it in any browser. It needs no server and makes no network requests.
 
-![Typing and encoding a program, hiding comments and line numbers, saving a .raw and opening a .raw file (v2.0.0, whole window)](docs/demo.gif)
+![Typing and encoding a program, hiding comments and line numbers, saving a .raw and opening a .raw file (v3.0.0, whole window)](docs/demo.gif)
 
 ## Using it
 
