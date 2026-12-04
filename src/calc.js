@@ -4,7 +4,10 @@
 (() => {
   const $ = id => document.getElementById(id);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-  const LCD_BG = '#e4ebcb', LCD_INK = '#071e22'; // the colours of Plus42's own skin
+  // Skins: the look of the case, keys and display. The LCD colours are drawn on the canvas, so they are set here.
+  const SKINS = { classic: { bg: '#e4ebcb', ink: '#071e22' },   // the colours of Plus42's own skin
+                  photo: { bg: '#d6d9cf', ink: '#14171a' } };   // a photo-realistic case, grey-white reflective LCD
+  let LCD_BG = SKINS.classic.bg, LCD_INK = SKINS.classic.ink;
   const W = 400, H = 240;                         // the DM42 screen
   // Display sizes: rows x columns of the core's 6x8-pixel character cells, drawn at an integer scale.
   const SIZES = {
@@ -40,11 +43,25 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---- keyboard ----
-  const keyHtml = (label, sh, data, cls = '') => `<div class="ck ${cls}"><span class="cs">${esc(sh)}</span><button type="button" ${data}>${esc(label)}</button></div>`;
+  // ALPHA letters printed beside the keys (shown by skins that want them): top row by position, the rest by key code
+  const LETTERS_TOP = 'ABCDEF', LETTERS = { 7: 'G', 8: 'H', 9: 'I', 10: 'J', 11: 'K', 12: 'L', 14: 'M', 15: 'N', 16: 'O',
+    19: 'P', 20: 'Q', 21: 'R', 22: 'S', 24: 'T', 25: 'U', 26: 'V', 27: 'W', 29: 'X', 30: 'Y', 31: 'Z', 32: '–', 34: ':', 35: '.', 36: '?' };
+  const keyHtml = (label, sh, data, cls = '', letter = '', below = '') => `<div class="ck ${cls}"><span class="cs">${esc(sh)}</span><button type="button" ${data}>${esc(label)}</button>` +
+    (letter ? `<span class="cl" aria-hidden="true">${esc(letter)}</span>` : '') + (below ? `<span class="cb" aria-hidden="true">${esc(below)}</span>` : '') + '</div>';
   $('calcKeys').innerHTML =
-    `<div class="krow six">${TOP.map((k, i) => keyHtml(k[0], k[1], `data-top="${i}"`)).join('')}</div>` +
+    `<div class="krow six">${TOP.map((k, i) => keyHtml(k[0], k[1], `data-top="${i}"`, '', LETTERS_TOP[i])).join('')}</div>` +
     ROWS.map((row, r) => `<div class="krow ${r <= 1 ? 'six' : 'five'}">` + row.map(([l, s, code, span]) =>
-      keyHtml(code === 28 ? '' : l, s, `data-key="${code}"${code === 28 ? ' aria-label="Shift"' : ''}`, (span ? 'wide ' : '') + (code === 28 ? 'shift' : '') + (r >= 2 && /^[0-9.]$|^[÷×−+]$/.test(l) ? ' num' : ''))).join('') + '</div>').join('');
+      keyHtml(code === 28 ? '' : l, s, `data-key="${code}"${code === 28 ? ' aria-label="Shift"' : ''}`, (span ? 'wide ' : '') + (code === 28 ? 'shift' : '') + (r >= 2 && /^[0-9.]$|^[÷×−+]$/.test(l) ? ' num' : ''),
+        LETTERS[code] || '', code === 33 ? 'ON' : '')).join('') + '</div>').join('');
+  // ---- skin ----
+  function setSkin(name) {
+    if (!SKINS[name]) name = 'photo';
+    for (const k of Object.keys(SKINS)) $('calcBody').classList.toggle('skin-' + k, k === name);
+    ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]);
+    $('calcSkin').value = name; store.set('dm42calcSkin', name);
+    if (typeof paint === 'function') paint();
+  }
+  $('calcSkin').addEventListener('change', () => setSkin($('calcSkin').value));
   const keyOf = el => {
     if (el.dataset.soft) return +el.dataset.soft;
     if (el.dataset.key) return +el.dataset.key;
@@ -147,6 +164,7 @@
     if (cur.rows !== s.rows || cur.cols !== s.cols) calc.resize(s.rows, s.cols);
     paint();
   }
+  setSkin(store.get('dm42calcSkin') || 'photo');
   $('dsSize').innerHTML = Object.entries(SIZES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
   $('dsRows').value = store.get('dm42calcRows') || 10; $('dsCols').value = store.get('dm42calcCols') || 22;
   $('dsSize').addEventListener('change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });

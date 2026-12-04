@@ -3,6 +3,15 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.4.0] - 2026-12-04
+
+### Added
+- **Calculator skins**, chosen under Display → **Skin** and kept in the browser:
+  - **Photo Realistic** (the new default): a moulded dark case, a glossy black bezel round a grey-white LCD with the
+    status line in it, raised keys that go down when pressed, a yellow shift key, yellow shifted labels and the ALPHA
+    letters beside the keys. Drawn entirely in CSS, no images.
+  - **Classic**: the flat look of 4.0–4.3.
+
 ## [4.3.0] - 2026-12-04
 
 ### Added

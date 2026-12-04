@@ -107,3 +107,60 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 .calcbar{margin:14px max(3vw,14px) 0}
 #calcToggle{gap:8px}#calcToggle svg{color:var(--acc)}
 #calcToggle[aria-expanded=true]{background:var(--tagon);border-color:var(--acc)}
+
+/* ---- calculator skins ----
+   Classic: the flat look above. Photo Realistic: a moulded dark case, a glossy black bezel round a grey-white LCD,
+   raised keys with light from above, yellow shift key and labels, ALPHA letters beside the keys. All drawn in CSS. */
+.ck .cl,.ck .cb{display:none}
+.screen{position:relative}
+.calcBody.skin-photo{width:510px;padding:26px 40px 30px 28px;border-radius:34px 34px 46px 46px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg,rgba(255,255,255,.05),transparent 7%,transparent 93%,rgba(0,0,0,.35)),
+    linear-gradient(180deg,#3b3d40 0%,#2b2d30 30%,#232528 100%);
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.4),inset 0 2px 1px rgba(255,255,255,.14),inset 0 -3px 2px rgba(0,0,0,.6),inset 3px 0 2px rgba(255,255,255,.04),inset -3px 0 3px rgba(0,0,0,.45)}
+/* the display: a glossy black bezel, the status line in the LCD itself */
+.skin-photo .screen{width:max-content;max-width:100%;margin:0 auto;padding:30px 14px 14px;border-radius:14px 14px 10px 10px;
+  background:linear-gradient(160deg,#1b1c1e,#0b0b0c 55%,#141517);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.05),0 2px 0 rgba(255,255,255,.06),0 -1px 2px rgba(0,0,0,.6)}
+.skin-photo .screen::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 38%)}
+.skin-photo .annun{width:400px;max-width:100%;height:20px;margin:0 auto;padding:2px 6px 0;gap:12px;box-sizing:border-box;
+  background:#d6d9cf;color:#14171a;border-radius:2px 2px 0 0;font:700 12px "JetBrains Mono",monospace}
+.skin-photo .annun span{opacity:.12}.skin-photo .annun span.on{opacity:1;color:#14171a}
+.skin-photo #lcd{border-radius:0 0 2px 2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.skin-photo .lcdwrap{filter:drop-shadow(0 0 1px rgba(0,0,0,.5))}
+.skin-photo .lcdwrap::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:0 0 2px 2px;
+  background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,0) 14%),linear-gradient(120deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%)}
+.skin-photo .lcdcap{margin:14px 0 0;color:#75797d;font-size:10px}
+/* keys */
+.skin-photo .krow{gap:4px 20px;margin-top:4px}.skin-photo .krow.five{gap:4px 26px}
+.skin-photo .ck{position:relative}.skin-photo .cs{overflow:visible}
+.skin-photo .cs{height:17px;font:800 12px "Inter Tight",sans-serif;letter-spacing:.01em;color:#f2c335;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.skin-photo .ck button{height:38px;min-height:38px;border-radius:7px;color:#fbfbf8;font:800 17px "Inter Tight",sans-serif;
+  background:linear-gradient(180deg,#4a4d51 0%,#2c2e31 12%,#1d1f21 60%,#141516 100%);
+  box-shadow:0 0 0 1px #08090a,0 4px 0 #0b0c0d,0 6px 7px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 1px rgba(0,0,0,.5);
+  text-shadow:0 1px 1px rgba(0,0,0,.8)}
+.skin-photo .ck button:hover{background:linear-gradient(180deg,#55585c 0%,#34363a 12%,#232528 60%,#18191b 100%)}
+.skin-photo .ck button.down{transform:translateY(3px);filter:none;box-shadow:0 0 0 1px #08090a,0 1px 0 #0b0c0d,0 2px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 1px rgba(0,0,0,.5)}
+.skin-photo .krow.five .ck button{height:44px;min-height:44px;background:linear-gradient(180deg,#4a4d51 0%,#2c2e31 12%,#1d1f21 60%,#141516 100%)}
+.skin-photo .krow.five .ck.num button{font-size:24px}
+.skin-photo .krow .ck.shift button{background:linear-gradient(180deg,#ffe46b 0%,#f2c335 14%,#e1ae1c 70%,#c99812 100%);
+  box-shadow:0 0 0 1px #5e4706,0 4px 0 #6f540a,0 6px 7px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 1px rgba(0,0,0,.25)}
+.skin-photo .krow .ck.shift button:hover{background:linear-gradient(180deg,#fff08a 0%,#f8cd45 14%,#e8b724 70%,#d09f16 100%)}
+.skin-photo .krow .ck.shift button.down{box-shadow:0 0 0 1px #5e4706,0 1px 0 #6f540a,0 2px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.calcBody.skin-photo.shifted .cs{color:#fff1b0}
+/* softkeys: blank, wide and low */
+.skin-photo .krow.soft{margin:22px 0 10px;gap:0 14px}
+.skin-photo .krow.soft button{height:30px;min-height:30px;border-radius:7px;background:linear-gradient(180deg,#45484c 0%,#2a2c2f 15%,#1c1e20 70%,#131415 100%)}
+/* ALPHA letters to the right of the keys, ON under EXIT */
+.skin-photo .ck .cl{display:block;position:absolute;right:-15px;bottom:9px;font:800 12px "Inter Tight",sans-serif;color:#f2c335;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.skin-photo .krow.five .ck .cl{right:-18px;bottom:12px}
+.skin-photo .ck .cb{display:block;position:absolute;left:0;right:0;bottom:-19px;text-align:center;font:800 11px "Inter Tight",sans-serif;color:#e9e9e4}
+.skin-photo #calcKeys{padding-bottom:16px}
+@media(max-width:560px){.calcBody.skin-photo{padding:16px 22px 22px 12px;border-radius:26px 26px 34px 34px}.skin-photo .screen{padding:20px 8px 10px}
+  .skin-photo .krow{gap:3px 13px}.skin-photo .krow.five{gap:3px 16px}.skin-photo .krow.soft{margin:16px 0 8px;gap:0 10px}
+  .skin-photo .cs{height:14px;font-size:9px;letter-spacing:0}.skin-photo .ck button{font-size:13px;height:32px;min-height:32px}
+  .skin-photo .krow.five .ck button{height:38px;min-height:38px}.skin-photo .krow.five .ck.num button{font-size:19px}
+  .skin-photo .ck .cl{right:-11px;bottom:8px;font-size:9px}.skin-photo .krow.five .ck .cl{right:-12px;bottom:11px}
+  .skin-photo .ck .cb{font-size:9px;bottom:-15px}}
