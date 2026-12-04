@@ -3,6 +3,13 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.5.0] - 2026-12-04
+
+### Added
+- **Night LED skin:** a near-black case with a red LED display (every pixel drawn as a round, glowing LED dot), key
+  labels glowing red and shifted labels glowing amber-red. With shift on, the amber labels brighten and the red ones
+  dim; a held key lights up. In DM42 graphics mode the dots become sharp squares with less glow, so detail stays clear.
+
 ## [4.4.0] - 2026-12-04
 
 ### Added
