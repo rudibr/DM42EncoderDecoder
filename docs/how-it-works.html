@@ -104,11 +104,11 @@ footer{border-top:1px solid var(--line)}
   </div>
   <div>
     <div class="stack" id="stack" aria-label="The layers, from the page down to the browser">
-      <div class="layer lcd" data-l="ui"><h3>Page: <code style="background:none;padding:0">calc.js</code> <small>253 lines · JavaScript</small></h3><p>Keyboard, softkeys, the 400 × 240 canvas, display sizes, Load program.</p></div>
-      <div class="layer" data-l="shell"><h3>Shell: <code style="background:none;padding:0;color:inherit">plus42.js</code> <small>223 lines · JavaScript</small></h3><p>Loads the WebAssembly, key and timer loop, in-memory files, saves the state.</p></div>
+      <div class="layer lcd" data-l="ui"><h3>Page: <code style="background:none;padding:0">calc.js</code> <small>226 lines · JavaScript</small></h3><p>Keyboard, softkeys, the 400 × 240 canvas, display sizes, Load program.</p></div>
+      <div class="layer" data-l="shell"><h3>Shell: <code style="background:none;padding:0;color:inherit">plus42.js</code> <small>212 lines · JavaScript</small></h3><p>Loads the WebAssembly, key and timer loop, in-memory files, saves the state.</p></div>
       <div class="layer wasm" data-l="wasm"><h3>plus42.wasm <small>4.6 MB · 3.1 MB compressed</small></h3>
         <div class="inner">
-          <div class="cell m" data-l="ws"><b>web_shell.cc</b>137 lines: the <code style="background:none;padding:0;color:inherit">shell_*()</code> callbacks and the <code style="background:none;padding:0;color:inherit">p42_*()</code> entry points</div>
+          <div class="cell m" data-l="ws"><b>web_shell.cc</b>111 lines: the <code style="background:none;padding:0;color:inherit">shell_*()</code> callbacks and the <code style="background:none;padding:0;color:inherit">p42_*()</code> entry points</div>
           <div class="cell t" data-l="core"><b>Plus42 core</b>26 C++ files, 66,341 lines, by Thomas Okken, unchanged</div>
           <div class="cell i" data-l="bid"><b>Intel decimal library</b>34-digit decimal maths, 237 compiled parts</div>
         </div>
@@ -127,7 +127,7 @@ footer{border-top:1px solid var(--line)}
     <div class="col">
       <button class="box" style="--c:var(--thomas)" data-d="core" aria-pressed="true"><b>Plus42 core: <code>common/*.cc</code></b><span>From <code>plus42desktop</code> on Codeberg. The calculator: keys, every command, display, maths, solver, equations, variables.</span><div class="fig">26 files · 66,341 lines · unchanged</div></button>
       <button class="box" style="--c:var(--intel)" data-d="bid" aria-pressed="false"><b>Intel decimal library</b><span>Ships with Plus42 as <code>IntelRDFPMathLib20U1.tar.gz</code>, with Thomas's two build patches.</span><div class="fig">→ libbid.a · 237 parts</div></button>
-      <button class="box" style="--c:var(--mine)" data-d="shell" aria-pressed="false"><b>Browser shell: <code>calc/</code></b><span><code>web_shell.cc</code>, plus two tiny helpers so it builds without C++ exceptions.</span><div class="fig">137 + 4 + 3 lines</div></button>
+      <button class="box" style="--c:var(--mine)" data-d="shell" aria-pressed="false"><b>Browser shell: <code>calc/</code></b><span><code>web_shell.cc</code>, plus two tiny helpers so it builds without C++ exceptions.</span><div class="fig">111 + 4 + 3 lines</div></button>
     </div>
     <div class="arrow" aria-hidden="true">→</div>
     <div class="col">
@@ -135,7 +135,7 @@ footer{border-top:1px solid var(--line)}
       <button class="box" style="--c:var(--acc)" data-d="link" aria-pressed="false"><b>Link: wasm-ld</b><span>Joins the objects with <code>libbid.a</code> and the C/C++ libraries into one module, and lists the functions the page must supply.</span><div class="fig">-mexec-model=reactor</div></button>
     </div>
     <div class="arrow" aria-hidden="true">→</div>
-    <div class="out"><div class="big">plus42.wasm</div><small>4,592,924 bytes, about 3.1 MB compressed. It sits next to the HTML file and is downloaded only when you press <b>Show Plus42 Calculator</b>.</small><small>Rebuild it any time with <code style="background:#121417">calc/build.sh</code>; <code style="background:#121417">calc/README.md</code> has every step.</small></div>
+    <div class="out"><div class="big">plus42.wasm</div><small>4,592,296 bytes, about 3.1 MB compressed. It sits next to the HTML file and is downloaded only when you press <b>Show Plus42 Calculator</b>.</small><small>Rebuild it any time with <code style="background:#121417">calc/build.sh</code>; <code style="background:#121417">calc/README.md</code> has every step.</small></div>
   </div>
   <div class="detail" id="detail" aria-live="polite"></div>
 </div></section>
@@ -148,7 +148,7 @@ footer{border-top:1px solid var(--line)}
     <div class="panel"><h3>Exports: what the page can call</h3><p>The page drives the calculator with these. They're thin wrappers in <code>web_shell.cc</code> around Plus42's own <code>core_keydown()</code>, <code>core_import_programs()</code>, <code>core_save_state()</code> and the rest.</p><div class="chips" id="exports"></div></div>
   </div>
   <div class="two">
-    <div class="panel"><h3>Running a program without freezing the page</h3><p>A browser page must never block. Plus42 already solves this for its desktop versions: after every program line it asks <code>shell_wants_cpu()</code>. The web shell answers "yes" after about 30 ms, the core pauses, and the browser repaints and handles clicks before the next slice runs. The same check also watches the DM42's <code>GrMod</code> variable, so the screen can switch to 400 × 240 pixels at the exact program line that asks for it.</p></div>
+    <div class="panel"><h3>Running a program without freezing the page</h3><p>A browser page must never block. Plus42 already solves this for its desktop versions: after every program line it asks <code>shell_wants_cpu()</code>. The web shell answers "yes" after about 30 ms, the core pauses, and the browser repaints and handles clicks before the next slice runs.</p></div>
     <div class="panel"><h3>The display</h3><p>The core draws into its own bitmap and calls <code>shell_blitter()</code> with the changed area. JavaScript copies those bits and paints them on a <code>&lt;canvas&gt;</code>. On the default DM42 screen the 131 × 80 pixel display (22 columns × 10 rows) is drawn at 3×, filling 393 × 240. The colours are those of Plus42's own skin.</p></div>
   </div>
 </div></section>
@@ -156,24 +156,24 @@ footer{border-top:1px solid var(--line)}
 <section class="band" style="background:light-dark(#eceee8,#1b1e21)"><div class="wrap">
   <h2>Who wrote what</h2>
   <p>Almost all of the code is Thomas Okken's, used with his permission. The browser-specific part is under 1% of the C++ line count.</p>
-  <div class="bar" role="img" aria-label="Lines of code: Plus42 core 66,341; browser parts 620"><i style="width:99.07%;background:var(--thomas)"></i><i style="width:.93%;background:var(--mine)"></i></div>
-  <p class="note">Plus42 core 99.1% · browser parts 0.9% (Intel's library not counted)</p>
+  <div class="bar" role="img" aria-label="Lines of code: Plus42 core 66,341; browser parts 556"><i style="width:99.17%;background:var(--thomas)"></i><i style="width:.83%;background:var(--mine)"></i></div>
+  <p class="note">Plus42 core 99.2% · browser parts 0.8% (Intel's library not counted)</p>
   <table class="stack">
     <thead><tr><th>Part</th><th>Language</th><th>Author</th><th style="text-align:right">Lines</th><th>Role</th></tr></thead>
     <tbody>
       <tr><td><span class="sw" style="background:var(--thomas)"></span>Plus42 core (<code>common/core_*.cc</code>)</td><td>C++</td><td>Thomas Okken</td><td class="num">66,341</td><td>The calculator, compiled unchanged</td></tr>
       <tr><td><span class="sw" style="background:var(--intel)"></span>Intel Decimal Floating-Point Math Library 2.0u1</td><td>C</td><td>Intel Corp. (BSD licence)</td><td class="num">237 parts</td><td>34-digit decimal arithmetic</td></tr>
-      <tr><td><span class="sw" style="background:var(--mine)"></span><code>calc/web_shell.cc</code></td><td>C++</td><td>DM42EncoderDecoder</td><td class="num">137</td><td>Shell callbacks, entry points, GrMod check</td></tr>
+      <tr><td><span class="sw" style="background:var(--mine)"></span><code>calc/web_shell.cc</code></td><td>C++</td><td>DM42EncoderDecoder</td><td class="num">111</td><td>Shell callbacks and entry points</td></tr>
       <tr><td><span class="sw" style="background:var(--mine)"></span><code>calc/noexcept.h</code>, <code>calc/cxa_stub.c</code></td><td>C/C++</td><td>DM42EncoderDecoder</td><td class="num">7</td><td>Build without C++ exceptions</td></tr>
-      <tr><td><span class="sw" style="background:var(--js)"></span><code>src/plus42.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">223</td><td>Loader, in-memory files, key/timer loop, state</td></tr>
-      <tr><td><span class="sw" style="background:var(--js)"></span><code>src/calc.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">253</td><td>Keyboard, canvas, sizes, Load program</td></tr>
+      <tr><td><span class="sw" style="background:var(--js)"></span><code>src/plus42.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">212</td><td>Loader, in-memory files, key/timer loop, state</td></tr>
+      <tr><td><span class="sw" style="background:var(--js)"></span><code>src/calc.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">226</td><td>Keyboard, canvas, sizes, Load program</td></tr>
     </tbody>
   </table>
 </div></section>
 
 <footer class="band"><div class="wrap">
   <p><b>Thank you, Thomas Okken</b>, for <a href="https://thomasokken.com/plus42/">Plus42</a> and <a href="https://thomasokken.com/free42/">Free42</a>, and for permission to run Plus42 in the page. Plus42 is © 2004–2026 Thomas Okken, GNU GPL v2; source at <a href="https://codeberg.org/thomasokken/plus42desktop">codeberg.org/thomasokken/plus42desktop</a>.</p>
-  <p class="note">DM42EncoderDecoder by Rudi Bjørn Rasmussen: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a> (build notes in <code>calc/README.md</code>). Figures are from the v4.1.0 build.</p>
+  <p class="note">DM42EncoderDecoder by Rudi Bjørn Rasmussen: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a> (build notes in <code>calc/README.md</code>). Figures are from the v4.2.0 build.</p>
 </div></footer>
 
 <script>
@@ -225,9 +225,9 @@ function detail(k) {
 boxes.forEach(b => b.addEventListener('click', () => detail(b.dataset.d)));
 detail('core');
 
-const IMPORTS = ['js_blitter', 'js_beeper', 'js_annunciators', 'js_now', 'js_request_timeout3', 'js_request_display_size', 'js_time_date', 'js_message', 'js_powerdown', 'js_print', 'js_set_skin_mode', 'js_grmod'];
+const IMPORTS = ['js_blitter', 'js_beeper', 'js_annunciators', 'js_now', 'js_request_timeout3', 'js_request_display_size', 'js_time_date', 'js_message', 'js_powerdown', 'js_print', 'js_set_skin_mode'];
 const WASI = ['path_open', 'fd_read', 'fd_write', 'fd_seek', 'fd_close', 'fd_fdstat_get', 'fd_fdstat_set_flags', 'fd_prestat_get', 'fd_prestat_dir_name', 'path_rename', 'path_unlink_file', 'path_remove_directory', 'proc_exit'];
-const EXPORTS = ['_initialize', 'memory', 'p42_init', 'p42_keydown', 'p42_keydown_command', 'p42_keyup', 'p42_repeat', 'p42_keytimeout1', 'p42_keytimeout2', 'p42_timeout3', 'p42_repaint', 'p42_powercycle', 'p42_menu', 'p42_alpha_menu', 'p42_running', 'p42_import', 'p42_save_state', 'p42_copy', 'p42_paste', 'p42_cleanup', 'p42_grmod_watch', 'p42_grmod_check', 'p42_malloc', 'p42_free'];
+const EXPORTS = ['_initialize', 'memory', 'p42_init', 'p42_keydown', 'p42_keydown_command', 'p42_keyup', 'p42_repeat', 'p42_keytimeout1', 'p42_keytimeout2', 'p42_timeout3', 'p42_repaint', 'p42_powercycle', 'p42_menu', 'p42_alpha_menu', 'p42_running', 'p42_import', 'p42_save_state', 'p42_copy', 'p42_paste', 'p42_cleanup', 'p42_malloc', 'p42_free'];
 $('imports').innerHTML = IMPORTS.map(n => `<span class="chip">env.${n}</span>`).join('') + WASI.map(n => `<span class="chip w">wasi.${n}</span>`).join('');
 $('exports').innerHTML = EXPORTS.map(n => `<span class="chip">${n}</span>`).join('');
 }

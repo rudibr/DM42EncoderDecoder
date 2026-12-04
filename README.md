@@ -73,9 +73,8 @@ and the DM42 (34-digit decimal).
   Backspace, Esc = EXIT, F1–F6 = softkeys, letters directly in ALPHA mode).
 - **Display size:** the DM42 screen, unless **Plus42 mode** is on: then a medium or small font, the HP-42S 2-line
   display or any rows × columns can be chosen, and programs can change it with `SETDS`.
-- **DM42 graphics (GrMod):** DM42 programs that draw with `3 STO "GrMod"` (a DM42 firmware feature that Free42
-  and Plus42 don't have) work too: the screen switches to 400 × 240 pixels while `GrMod` is 2 or 3 and back to the
-  normal display at 0. This turns on by itself when a loaded program uses `GrMod`.
+- **Plain Plus42:** the calculator behaves exactly like Plus42. DM42-only firmware features such as `GrMod` (the DM42's
+  400 × 240 graphics mode) are not emulated, so DM42 programs that use them stop with **Nonexistent**.
 - **Memory** is kept in the browser between visits; **Reset calculator** clears it.
 
 **How it works:** an illustrated explainer of the layers (page JavaScript, the browser shell, Plus42 compiled to
