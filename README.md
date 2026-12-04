@@ -78,7 +78,10 @@ and the DM42 (34-digit decimal).
   normal display at 0. This turns on by itself when a loaded program uses `GrMod`.
 - **Memory** is kept in the browser between visits; **Reset calculator** clears it.
 
-How it is built: [`calc/README.md`](calc/README.md).
+**How it works:** an illustrated explainer of the layers (page JavaScript, the browser shell, Plus42 compiled to
+WebAssembly) and of how Thomas Okken's C++ files are compiled into `plus42.wasm`, with a step-by-step key press:
+[rudibr.github.io/DM42EncoderDecoder/how-it-works.html](https://rudibr.github.io/DM42EncoderDecoder/how-it-works.html)
+(source: [`docs/how-it-works.html`](docs/how-it-works.html)). Build steps: [`calc/README.md`](calc/README.md).
 
 ## Development
 
@@ -90,6 +93,7 @@ The page is built from the files in `src/`:
 | `src/ui.js` | the page logic |
 | `src/plus42.js`, `src/calc.js` | the calculator: the JavaScript side of the Plus42 shell, and the calculator on the page |
 | `plus42.wasm` | Plus42 compiled to WebAssembly; built with `calc/build.sh` (see [`calc/README.md`](calc/README.md)) |
+| `docs/how-it-works.html` | the illustrated explainer of how the calculator is built and runs (published on the website as `how-it-works.html`) |
 | `src/style.css`, `src/index.html` | styles and page template |
 | `src/fonts/` | the embedded fonts and their licences |
 
