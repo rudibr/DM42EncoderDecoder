@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.3.0
+  DM42EncoderDecoder 4.4.0
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -235,17 +235,74 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 .calcbar{margin:14px max(3vw,14px) 0}
 #calcToggle{gap:8px}#calcToggle svg{color:var(--acc)}
 #calcToggle[aria-expanded=true]{background:var(--tagon);border-color:var(--acc)}
+
+/* ---- calculator skins ----
+   Classic: the flat look above. Photo Realistic: a moulded dark case, a glossy black bezel round a grey-white LCD,
+   raised keys with light from above, yellow shift key and labels, ALPHA letters beside the keys. All drawn in CSS. */
+.ck .cl,.ck .cb{display:none}
+.screen{position:relative}
+.calcBody.skin-photo{width:510px;padding:26px 40px 30px 28px;border-radius:34px 34px 46px 46px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg,rgba(255,255,255,.05),transparent 7%,transparent 93%,rgba(0,0,0,.35)),
+    linear-gradient(180deg,#3b3d40 0%,#2b2d30 30%,#232528 100%);
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.4),inset 0 2px 1px rgba(255,255,255,.14),inset 0 -3px 2px rgba(0,0,0,.6),inset 3px 0 2px rgba(255,255,255,.04),inset -3px 0 3px rgba(0,0,0,.45)}
+/* the display: a glossy black bezel, the status line in the LCD itself */
+.skin-photo .screen{width:max-content;max-width:100%;margin:0 auto;padding:30px 14px 14px;border-radius:14px 14px 10px 10px;
+  background:linear-gradient(160deg,#1b1c1e,#0b0b0c 55%,#141517);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.05),0 2px 0 rgba(255,255,255,.06),0 -1px 2px rgba(0,0,0,.6)}
+.skin-photo .screen::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 38%)}
+.skin-photo .annun{width:400px;max-width:100%;height:20px;margin:0 auto;padding:2px 6px 0;gap:12px;box-sizing:border-box;
+  background:#d6d9cf;color:#14171a;border-radius:2px 2px 0 0;font:700 12px "JetBrains Mono",monospace}
+.skin-photo .annun span{opacity:.12}.skin-photo .annun span.on{opacity:1;color:#14171a}
+.skin-photo #lcd{border-radius:0 0 2px 2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.skin-photo .lcdwrap{filter:drop-shadow(0 0 1px rgba(0,0,0,.5))}
+.skin-photo .lcdwrap::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:0 0 2px 2px;
+  background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,0) 14%),linear-gradient(120deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%)}
+.skin-photo .lcdcap{margin:14px 0 0;color:#75797d;font-size:10px}
+/* keys */
+.skin-photo .krow{gap:4px 20px;margin-top:4px}.skin-photo .krow.five{gap:4px 26px}
+.skin-photo .ck{position:relative}.skin-photo .cs{overflow:visible}
+.skin-photo .cs{height:17px;font:800 12px "Inter Tight",sans-serif;letter-spacing:.01em;color:#f2c335;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.skin-photo .ck button{height:38px;min-height:38px;border-radius:7px;color:#fbfbf8;font:800 17px "Inter Tight",sans-serif;
+  background:linear-gradient(180deg,#4a4d51 0%,#2c2e31 12%,#1d1f21 60%,#141516 100%);
+  box-shadow:0 0 0 1px #08090a,0 4px 0 #0b0c0d,0 6px 7px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 1px rgba(0,0,0,.5);
+  text-shadow:0 1px 1px rgba(0,0,0,.8)}
+.skin-photo .ck button:hover{background:linear-gradient(180deg,#55585c 0%,#34363a 12%,#232528 60%,#18191b 100%)}
+.skin-photo .ck button.down{transform:translateY(3px);filter:none;box-shadow:0 0 0 1px #08090a,0 1px 0 #0b0c0d,0 2px 3px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 1px rgba(0,0,0,.5)}
+.skin-photo .krow.five .ck button{height:44px;min-height:44px;background:linear-gradient(180deg,#4a4d51 0%,#2c2e31 12%,#1d1f21 60%,#141516 100%)}
+.skin-photo .krow.five .ck.num button{font-size:24px}
+.skin-photo .krow .ck.shift button{background:linear-gradient(180deg,#ffe46b 0%,#f2c335 14%,#e1ae1c 70%,#c99812 100%);
+  box-shadow:0 0 0 1px #5e4706,0 4px 0 #6f540a,0 6px 7px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 1px rgba(0,0,0,.25)}
+.skin-photo .krow .ck.shift button:hover{background:linear-gradient(180deg,#fff08a 0%,#f8cd45 14%,#e8b724 70%,#d09f16 100%)}
+.skin-photo .krow .ck.shift button.down{box-shadow:0 0 0 1px #5e4706,0 1px 0 #6f540a,0 2px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.calcBody.skin-photo.shifted .cs{color:#fff1b0}
+/* softkeys: blank, wide and low */
+.skin-photo .krow.soft{margin:22px 0 10px;gap:0 14px}
+.skin-photo .krow.soft button{height:30px;min-height:30px;border-radius:7px;background:linear-gradient(180deg,#45484c 0%,#2a2c2f 15%,#1c1e20 70%,#131415 100%)}
+/* ALPHA letters to the right of the keys, ON under EXIT */
+.skin-photo .ck .cl{display:block;position:absolute;right:-15px;bottom:9px;font:800 12px "Inter Tight",sans-serif;color:#f2c335;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.skin-photo .krow.five .ck .cl{right:-18px;bottom:12px}
+.skin-photo .ck .cb{display:block;position:absolute;left:0;right:0;bottom:-19px;text-align:center;font:800 11px "Inter Tight",sans-serif;color:#e9e9e4}
+.skin-photo #calcKeys{padding-bottom:16px}
+@media(max-width:560px){.calcBody.skin-photo{padding:16px 22px 22px 12px;border-radius:26px 26px 34px 34px}.skin-photo .screen{padding:20px 8px 10px}
+  .skin-photo .krow{gap:3px 13px}.skin-photo .krow.five{gap:3px 16px}.skin-photo .krow.soft{margin:16px 0 8px;gap:0 10px}
+  .skin-photo .cs{height:14px;font-size:9px;letter-spacing:0}.skin-photo .ck button{font-size:13px;height:32px;min-height:32px}
+  .skin-photo .krow.five .ck button{height:38px;min-height:38px}.skin-photo .krow.five .ck.num button{font-size:19px}
+  .skin-photo .ck .cl{right:-11px;bottom:8px;font-size:9px}.skin-photo .krow.five .ck .cl{right:-12px;bottom:11px}
+  .skin-photo .ck .cb{font-size:9px;bottom:-15px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.3.0</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.4.0</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.3.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.4.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -259,6 +316,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
+      <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys, or the flat Classic look.</li>
     </ol>
 
     <h3>How it works</h3>
@@ -280,7 +338,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.3.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.4.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>
@@ -314,10 +372,10 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 <div id="status" role="status" aria-live="polite"><span class="ok">Ready.</span></div>
 <div class="calcbar"><button type="button" id="calcToggle" aria-expanded="false" aria-controls="calcSec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Show Plus42 Calculator</span></button></div>
 <section class="calc" id="calcSec" aria-labelledby="calcTitle" hidden>
-  <div class="calcBody" id="calcBody" tabindex="0" aria-label="Calculator. With PC keyboard on, type here.">
-    <div class="annun" aria-hidden="true"><span id="an_updn">▲▼</span><span id="an_shf">⇧</span><span id="an_prt">PRT</span><span id="an_run">RUN</span><span id="an_rad">RAD</span></div>
+  <div class="calcBody skin-photo" id="calcBody" tabindex="0" aria-label="Calculator. With PC keyboard on, type here.">
+    <div class="screen"><div class="annun" aria-hidden="true"><span id="an_updn">▲▼</span><span id="an_shf">⇧</span><span id="an_prt">PRT</span><span id="an_run">RUN</span><span id="an_rad">RAD</span></div>
     <div class="lcdwrap"><canvas id="lcd" width="400" height="240" aria-label="Calculator display"></canvas>
-      <button type="button" class="pri" id="calcStart">Start calculator</button></div>
+      <button type="button" class="pri" id="calcStart">Start calculator</button></div></div>
     <div id="lcdCap" class="lcdcap">400 × 240 · DM42 screen</div>
     <div class="krow six soft"><div class="ck"><span class="cs"></span><button type="button" data-soft="1" aria-label="Softkey 1"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="2" aria-label="Softkey 2"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="3" aria-label="Softkey 3"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="4" aria-label="Softkey 4"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="5" aria-label="Softkey 5"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="6" aria-label="Softkey 6"></button></div></div>
     <div id="calcKeys"></div>
@@ -339,6 +397,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
         <label>Columns<input type="number" id="dsCols" min="22" max="133"></label>
       </div>
       <p id="dsNote" class="dnote"></p>
+      <div class="drow"><label>Skin<select id="calcSkin"><option value="photo">Photo Realistic (default)</option><option value="classic">Classic</option></select></label></div>
       <label class="chk"><input type="checkbox" id="pcKeys" checked> Use PC keyboard (click the calculator first)</label>
     </div>
     <div id="calcStatus" class="cstatus" role="status" aria-live="polite">The calculator (about 3 MB) is downloaded the first time you start it. Memory and programs are kept in this browser.</div>
@@ -1384,7 +1443,10 @@ setSrc(saved || SAMPLE); doEncode();
 (() => {
   const $ = id => document.getElementById(id);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-  const LCD_BG = '#e4ebcb', LCD_INK = '#071e22'; // the colours of Plus42's own skin
+  // Skins: the look of the case, keys and display. The LCD colours are drawn on the canvas, so they are set here.
+  const SKINS = { classic: { bg: '#e4ebcb', ink: '#071e22' },   // the colours of Plus42's own skin
+                  photo: { bg: '#d6d9cf', ink: '#14171a' } };   // a photo-realistic case, grey-white reflective LCD
+  let LCD_BG = SKINS.classic.bg, LCD_INK = SKINS.classic.ink;
   const W = 400, H = 240;                         // the DM42 screen
   // Display sizes: rows x columns of the core's 6x8-pixel character cells, drawn at an integer scale.
   const SIZES = {
@@ -1420,11 +1482,25 @@ setSrc(saved || SAMPLE); doEncode();
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---- keyboard ----
-  const keyHtml = (label, sh, data, cls = '') => `<div class="ck ${cls}"><span class="cs">${esc(sh)}</span><button type="button" ${data}>${esc(label)}</button></div>`;
+  // ALPHA letters printed beside the keys (shown by skins that want them): top row by position, the rest by key code
+  const LETTERS_TOP = 'ABCDEF', LETTERS = { 7: 'G', 8: 'H', 9: 'I', 10: 'J', 11: 'K', 12: 'L', 14: 'M', 15: 'N', 16: 'O',
+    19: 'P', 20: 'Q', 21: 'R', 22: 'S', 24: 'T', 25: 'U', 26: 'V', 27: 'W', 29: 'X', 30: 'Y', 31: 'Z', 32: '–', 34: ':', 35: '.', 36: '?' };
+  const keyHtml = (label, sh, data, cls = '', letter = '', below = '') => `<div class="ck ${cls}"><span class="cs">${esc(sh)}</span><button type="button" ${data}>${esc(label)}</button>` +
+    (letter ? `<span class="cl" aria-hidden="true">${esc(letter)}</span>` : '') + (below ? `<span class="cb" aria-hidden="true">${esc(below)}</span>` : '') + '</div>';
   $('calcKeys').innerHTML =
-    `<div class="krow six">${TOP.map((k, i) => keyHtml(k[0], k[1], `data-top="${i}"`)).join('')}</div>` +
+    `<div class="krow six">${TOP.map((k, i) => keyHtml(k[0], k[1], `data-top="${i}"`, '', LETTERS_TOP[i])).join('')}</div>` +
     ROWS.map((row, r) => `<div class="krow ${r <= 1 ? 'six' : 'five'}">` + row.map(([l, s, code, span]) =>
-      keyHtml(code === 28 ? '' : l, s, `data-key="${code}"${code === 28 ? ' aria-label="Shift"' : ''}`, (span ? 'wide ' : '') + (code === 28 ? 'shift' : '') + (r >= 2 && /^[0-9.]$|^[÷×−+]$/.test(l) ? ' num' : ''))).join('') + '</div>').join('');
+      keyHtml(code === 28 ? '' : l, s, `data-key="${code}"${code === 28 ? ' aria-label="Shift"' : ''}`, (span ? 'wide ' : '') + (code === 28 ? 'shift' : '') + (r >= 2 && /^[0-9.]$|^[÷×−+]$/.test(l) ? ' num' : ''),
+        LETTERS[code] || '', code === 33 ? 'ON' : '')).join('') + '</div>').join('');
+  // ---- skin ----
+  function setSkin(name) {
+    if (!SKINS[name]) name = 'photo';
+    for (const k of Object.keys(SKINS)) $('calcBody').classList.toggle('skin-' + k, k === name);
+    ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]);
+    $('calcSkin').value = name; store.set('dm42calcSkin', name);
+    if (typeof paint === 'function') paint();
+  }
+  $('calcSkin').addEventListener('change', () => setSkin($('calcSkin').value));
   const keyOf = el => {
     if (el.dataset.soft) return +el.dataset.soft;
     if (el.dataset.key) return +el.dataset.key;
@@ -1527,6 +1603,7 @@ setSrc(saved || SAMPLE); doEncode();
     if (cur.rows !== s.rows || cur.cols !== s.cols) calc.resize(s.rows, s.cols);
     paint();
   }
+  setSkin(store.get('dm42calcSkin') || 'photo');
   $('dsSize').innerHTML = Object.entries(SIZES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
   $('dsRows').value = store.get('dm42calcRows') || 10; $('dsCols').value = store.get('dm42calcCols') || 22;
   $('dsSize').addEventListener('change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });

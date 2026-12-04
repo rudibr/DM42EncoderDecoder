@@ -69,6 +69,8 @@ and the DM42 (34-digit decimal).
   Then press **XEQ** and pick it from the menu.
 - **DM42 screen and keyboard:** the 400 × 240 screen, the six softkeys under it (clicking a menu label on the screen
   works too) and the HP-42S keyboard.
+- **Skins:** **Photo Realistic** (default: a realistic dark case with raised keys, yellow labels and the ALPHA letters
+  beside the keys) or **Classic** (flat), under Display → Skin.
 - **PC keyboard:** click the calculator, then type. The keys follow Plus42's default key map (digits, Enter,
   Backspace, Esc = EXIT, F1–F6 = softkeys, letters directly in ALPHA mode).
 - **DM42 mode (default):** the screen works like a DM42's. It shows the normal large-font display, switches to
