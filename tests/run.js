@@ -94,6 +94,7 @@ const pm = D.encode(`' a comment line\n0001 'A*B' ' equation, then a comment\nEV
 check(!pm.errors.length && pm.progs[0].lines.map(l => l.text).join('|') === "'A*B'|EVAL 'C+D'|LBL \"QUAD\"|STO 01|RCL 02|END", "Plus42 mode: ' comments work as in DM42 mode; 'EQ' as an instruction is an equation");
 check(D.encode("'A*B'").progs.length === 0 && /Plus42 mode/.test(D.encode('`A*B`').errors[0].msg) && /Plus42 mode/.test(D.encode('12_km').errors[0].msg), 'DM42 mode: \' is a comment, ` and unit literals ask for Plus42 mode');
 check(!D.decode(D.encode('LBL "A"\n"x↑"').bytes).plus42, 'plain DM42 programs are not flagged as Plus42');
+check(!D.decode(Uint8Array.from([0xFF, 0x18, 0x1C, 0x1E, 0x1F, 0x1F, 0x1E, 0x0F, 0x80, 0x18, 0x1C, 0x1E, 0x1F, 0x1F, 0x1E, 0x18])).plus42, 'DM42 graphics strings (with byte 1E) are not flagged as Plus42');
 
 // 9. The built-in example must encode cleanly in both modes, and ' errors in Plus42 mode explain why.
 const sample = fs.readFileSync(path.join(__dirname, '..', 'DM42EncoderDecoder.html'), 'utf8').match(/const SAMPLE = `([\s\S]*?)`;/)[1];

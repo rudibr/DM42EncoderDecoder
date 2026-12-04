@@ -79,7 +79,9 @@
     const cstr = s => { const b = new TextEncoder().encode(s + '\0'); const p = X.p42_malloc(b.length); new Uint8Array(mem.buffer).set(b, p); return p; };
     const withStr = (s, fn) => { const p = cstr(s); try { return fn(p); } finally { X.p42_free(p); } };
     const timers = { key: 0, t3: 0, run: 0, save: 0 };
-    let enqueued = false, keyDown = false;
+    let enqueued = false, keyDown = false, grmodPending = null, dm42 = false;
+    // GrMod changes are reported from inside the core; act on them only after it has returned
+    const flush = () => { if (grmodPending !== null) { const v = grmodPending; grmodPending = null; opts.onGrMod && opts.onGrMod(v); } };
 
     const env = {
       js_blitter(bits, bpl, x, y, w, h) {
@@ -97,7 +99,7 @@
         opts.onAnnunciators && opts.onAnnunciators({ ...ann });
       },
       js_now: () => performance.now(),
-      js_request_timeout3(delay) { clearTimeout(timers.t3); timers.t3 = setTimeout(() => { timers.t3 = 0; if (X.p42_timeout3(1)) run(); }, delay); },
+      js_request_timeout3(delay) { clearTimeout(timers.t3); timers.t3 = setTimeout(() => { timers.t3 = 0; const r = X.p42_timeout3(1); flush(); if (r) run(); }, delay); },
       js_request_display_size(rows, cols) { if (opts.onSizeRequest) setTimeout(() => opts.onSizeRequest(rows, cols), 0); },
       js_time_date(tp, dp, wp) {
         const d = new Date(), v = new DataView(mem.buffer);
@@ -109,6 +111,7 @@
       js_powerdown: () => opts.onPowerdown && opts.onPowerdown(),
       js_print: (p, n) => opts.onPrint && opts.onPrint(new TextDecoder('latin1').decode(new Uint8Array(mem.buffer, p, n).slice())),
       js_set_skin_mode: () => {},
+      js_grmod: v => { grmodPending = v; },
     };
     const cstrAt = p => { const m = new Uint8Array(mem.buffer); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.slice(p, e)); };
     const wasi = makeWasi(files, () => mem, s => console.log('[plus42]', s));
@@ -121,11 +124,14 @@
       if (timers.run) return;
       const step = () => {
         timers.run = 0;
-        if (X.p42_keydown(0) & 1) timers.run = setTimeout(step, 0);
+        const r = X.p42_keydown(0); flush();
+        if (r & 1) timers.run = setTimeout(step, 0);
       };
       timers.run = setTimeout(step, 0);
     }
     function afterKey(r) {
+      if (dm42) X.p42_grmod_check();
+      flush();
       enqueued = !!(r & 2);
       const repeat = r >> 2;
       clearTimeout(timers.key); timers.key = 0;
@@ -156,7 +162,10 @@
       if (!keyDown) return;
       keyDown = false;
       clearTimeout(timers.key); timers.key = 0;
-      if (!enqueued && X.p42_keyup()) run();
+      const kr = !enqueued && X.p42_keyup();
+      if (dm42) X.p42_grmod_check();
+      flush();
+      if (kr) run();
       scheduleSave();
     }
     function save() {
@@ -205,6 +214,9 @@
       copy: () => { if (X.p42_running()) return null; const p = X.p42_copy(); if (!p) return ''; const s = cstrAt(p); X.p42_free(p); return s; },
       paste: s => { withStr(s, p => X.p42_paste(p)); scheduleSave(); },
       annunciators: () => ({ ...ann }),
+      // DM42 mode: follow the GrMod variable (created if missing); onGrMod(value) is called whenever it changes.
+      // Returns GrMod's value now (-1: none).
+      dm42Mode: on => { dm42 = !!on; return X.p42_dm42_mode(on ? 1 : 0); },
     };
   }
   root.createPlus42 = createPlus42;

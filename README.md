@@ -71,10 +71,11 @@ and the DM42 (34-digit decimal).
   works too) and the HP-42S keyboard.
 - **PC keyboard:** click the calculator, then type. The keys follow Plus42's default key map (digits, Enter,
   Backspace, Esc = EXIT, F1–F6 = softkeys, letters directly in ALPHA mode).
-- **Display size:** the DM42 screen, unless **Plus42 mode** is on: then a medium or small font, the HP-42S 2-line
-  display or any rows × columns can be chosen, and programs can change it with `SETDS`.
-- **Plain Plus42:** the calculator behaves exactly like Plus42. DM42-only firmware features such as `GrMod` (the DM42's
-  400 × 240 graphics mode) are not emulated, so DM42 programs that use them stop with **Nonexistent**.
+- **DM42 mode (default):** the screen works like a DM42's. It shows the normal large-font display, switches to
+  400 × 240-pixel graphics while a program sets the variable `GrMod` to 2 or 3 (200 × 120 for 1), and switches back
+  when the program stores 0. `GrMod` exists from the start, as on a DM42, so DM42 graphics programs run as they are.
+- **Plus42 mode:** plain Plus42 (no `GrMod`). A medium or small font, the HP-42S 2-line display or any
+  rows × columns can be chosen, and programs can change it with `SETDS`.
 - **Memory** is kept in the browser between visits; **Reset calculator** clears it.
 
 **How it works:** an illustrated explainer of the layers (page JavaScript, the browser shell, Plus42 compiled to
