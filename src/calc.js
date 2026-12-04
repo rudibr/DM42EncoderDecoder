@@ -97,7 +97,7 @@
     ctx.fillStyle = LCD_INK;
     const { bits, w, h } = frame;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
-    $('lcdCap').textContent = `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
+    $('lcdCap').textContent = graphics() ? `${w} × ${h} pixels · DM42 graphics, GrMod ${grmodValue}` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
   }
   let pending = false;
   const onDisplay = (bits, w, h) => { frame = { bits, w, h }; if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; paint(); }); } };
@@ -118,8 +118,15 @@
   }
 
   // ---- display size ----
+  // DM42 mode (Plus42 mode off): the screen works like a DM42's. The DM42 firmware switches to 400 x 240
+  // pixels while the variable GrMod is 2 or 3 (200 x 120 for 1) and back to the normal display for 0;
+  // the shell creates GrMod and reports every change. Plus42 mode: plain Plus42, any display size.
   const plus42 = () => $('p42').checked;
+  const GRMOD = { 1: { rows: 15, cols: 33 }, 2: { rows: 30, cols: 67 }, 3: { rows: 30, cols: 67 } };
+  let grmodValue = 0;
+  const graphics = () => !plus42() && GRMOD[grmodValue];
   function wantedSize() {
+    if (graphics()) return GRMOD[grmodValue];
     if (!plus42() || !SIZES[sizeKey]) return SIZES.dm42;
     if (sizeKey !== 'custom') return SIZES[sizeKey];
     const r = Math.min(Math.max(+$('dsRows').value || 10, 2), 60), c = Math.min(Math.max(+$('dsCols').value || 22, 22), 133);
@@ -129,7 +136,9 @@
     const on = plus42();
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
-    $('dsNote').textContent = on ? 'Plus42 mode is on: any size can be chosen, and programs can change it with SETDS.' : 'The calculator uses the DM42 screen. Turn on Plus42 mode (at the top of the page) to choose another size.';
+    $('dsNote').textContent = on ? 'Plus42 mode: plain Plus42. Any size can be chosen, and programs can change it with SETDS.'
+      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 1 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
+      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode (at the top of the page) for plain Plus42 and other sizes.';
   }
   function applySize() {
     syncSizeUi();
@@ -142,7 +151,13 @@
   $('dsRows').value = store.get('dm42calcRows') || 10; $('dsCols').value = store.get('dm42calcCols') || 22;
   $('dsSize').addEventListener('change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });
   for (const id of ['dsRows', 'dsCols']) $(id).addEventListener('change', () => { store.set('dm42calcRows', $('dsRows').value); store.set('dm42calcCols', $('dsCols').value); applySize(); });
-  $('p42').addEventListener('change', applySize);
+  // DM42 mode on/off in the shell (it creates GrMod if needed), then the size
+  function applyMode() {
+    if (calc) grmodValue = Math.max(calc.dm42Mode(!plus42()), 0);
+    applySize();
+  }
+  const onGrMod = v => { grmodValue = Math.max(v, 0); applySize(); };
+  $('p42').addEventListener('change', applyMode);
   function onSizeRequest(rows, cols) { // SETDS from a program or the keyboard: only in Plus42 mode
     if (!plus42()) { applySize(); return; }
     sizeKey = 'custom'; $('dsRows').value = rows; $('dsCols').value = cols; store.set('dm42calcSize', sizeKey); applySize();
@@ -171,7 +186,7 @@
         const wasm = await fetchWasm(), s = wantedSize();
         calc = await createPlus42({
           wasm, rows: s.rows, cols: s.cols, flags: 3, forceSize: true,
-          onDisplay, onAnnunciators: showAnn, onBeep: beep, onSizeRequest,
+          onDisplay, onAnnunciators: showAnn, onBeep: beep, onSizeRequest, onGrMod,
           onMessage: m => say(esc(m)), onPrint: t => console.log('[print]', t),
           loadState: () => { const v = store.get('dm42calcState'); return v ? b64.dec(v) : null; },
           saveState: b => store.set('dm42calcState', b64.enc(b)),
@@ -179,7 +194,7 @@
         window.dm42calc = calc; // for testing from the console
         $('calcBody').classList.add('ready'); $('calcStart').hidden = true;
         addEventListener('pagehide', () => calc.save());
-        applySize();
+        applyMode();
         say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
       } catch (e) {
         starting = null; $('calcStart').disabled = false;
@@ -205,7 +220,7 @@
     await start(); if (!calc) return;
     if (!$('calcReset').dataset.armed) { $('calcReset').dataset.armed = 1; $('calcReset').textContent = 'Click again to clear memory'; setTimeout(() => { delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator'; }, 3000); return; }
     delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator';
-    const s = wantedSize(); calc.reset(s.rows, s.cols); applySize();
+    const s = wantedSize(); calc.reset(s.rows, s.cols); applyMode();
     say('Calculator reset: memory cleared.');
   });
   $('calcCopy').addEventListener('click', async () => {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.2.0
+  DM42EncoderDecoder 4.3.0
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -239,13 +239,13 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 </head>
 <body>
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.2.0</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.3.0</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.2.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.3.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -257,8 +257,8 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>To read a program</b>, press <b>Load .raw</b> (or Open file…) or paste hex in the right pane and press <b>← Decode</b>. <b>Load .txt</b> opens a listing and encodes it.</li>
       <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
-      <li><b>Show Plus42 Calculator</b> opens a real Plus42 (DM42 screen and keyboard) under the boxes. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
-      <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it.</li>
+      <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
+      <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
     </ol>
 
     <h3>How it works</h3>
@@ -280,7 +280,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.2.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.3.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>
@@ -457,7 +457,12 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
   let P42 = false, SAW42 = false;
   const LOW = '÷×√∫░Σ▶π¿≤␊≥≠↵↓→←µ£°ÅÑÄ∡ᴇÆ…␛ÖÜ▒•';
   const toUni = b => b === 0x1e && P42 ? '↑' : b === 10 ? '[LF]' : b === 27 ? '[ESC]' : b < 32 ? LOW[b] : b === 127 ? '├' : b < 127 ? String.fromCharCode(b) : '\\x' + b.toString(16).toUpperCase().padStart(2, '0');
-  const bytesToStr = a => { if (Array.prototype.includes.call(a, 0x1e)) SAW42 = true; return Array.from(a, toUni).join(''); };
+  // A string with byte 1E (Plus42's ↑) suggests Plus42 text, but only if the rest is plain text: DM42 graphics
+  // strings (bitmaps for AGRAPH) are full of 1E and other control bytes, and are not Plus42.
+  const bytesToStr = a => {
+    if (Array.prototype.includes.call(a, 0x1e) && Array.prototype.every.call(a, b => b === 0x1e || (b >= 32 && b < 127))) SAW42 = true;
+    return Array.from(a, toUni).join('');
+  };
   function strToBytes(s) {
     const out = [];
     for (let i = 0; i < s.length; i++) {
@@ -1228,7 +1233,9 @@ setSrc(saved || SAMPLE); doEncode();
     const cstr = s => { const b = new TextEncoder().encode(s + '\0'); const p = X.p42_malloc(b.length); new Uint8Array(mem.buffer).set(b, p); return p; };
     const withStr = (s, fn) => { const p = cstr(s); try { return fn(p); } finally { X.p42_free(p); } };
     const timers = { key: 0, t3: 0, run: 0, save: 0 };
-    let enqueued = false, keyDown = false;
+    let enqueued = false, keyDown = false, grmodPending = null, dm42 = false;
+    // GrMod changes are reported from inside the core; act on them only after it has returned
+    const flush = () => { if (grmodPending !== null) { const v = grmodPending; grmodPending = null; opts.onGrMod && opts.onGrMod(v); } };
 
     const env = {
       js_blitter(bits, bpl, x, y, w, h) {
@@ -1246,7 +1253,7 @@ setSrc(saved || SAMPLE); doEncode();
         opts.onAnnunciators && opts.onAnnunciators({ ...ann });
       },
       js_now: () => performance.now(),
-      js_request_timeout3(delay) { clearTimeout(timers.t3); timers.t3 = setTimeout(() => { timers.t3 = 0; if (X.p42_timeout3(1)) run(); }, delay); },
+      js_request_timeout3(delay) { clearTimeout(timers.t3); timers.t3 = setTimeout(() => { timers.t3 = 0; const r = X.p42_timeout3(1); flush(); if (r) run(); }, delay); },
       js_request_display_size(rows, cols) { if (opts.onSizeRequest) setTimeout(() => opts.onSizeRequest(rows, cols), 0); },
       js_time_date(tp, dp, wp) {
         const d = new Date(), v = new DataView(mem.buffer);
@@ -1258,6 +1265,7 @@ setSrc(saved || SAMPLE); doEncode();
       js_powerdown: () => opts.onPowerdown && opts.onPowerdown(),
       js_print: (p, n) => opts.onPrint && opts.onPrint(new TextDecoder('latin1').decode(new Uint8Array(mem.buffer, p, n).slice())),
       js_set_skin_mode: () => {},
+      js_grmod: v => { grmodPending = v; },
     };
     const cstrAt = p => { const m = new Uint8Array(mem.buffer); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.slice(p, e)); };
     const wasi = makeWasi(files, () => mem, s => console.log('[plus42]', s));
@@ -1270,11 +1278,14 @@ setSrc(saved || SAMPLE); doEncode();
       if (timers.run) return;
       const step = () => {
         timers.run = 0;
-        if (X.p42_keydown(0) & 1) timers.run = setTimeout(step, 0);
+        const r = X.p42_keydown(0); flush();
+        if (r & 1) timers.run = setTimeout(step, 0);
       };
       timers.run = setTimeout(step, 0);
     }
     function afterKey(r) {
+      if (dm42) X.p42_grmod_check();
+      flush();
       enqueued = !!(r & 2);
       const repeat = r >> 2;
       clearTimeout(timers.key); timers.key = 0;
@@ -1305,7 +1316,10 @@ setSrc(saved || SAMPLE); doEncode();
       if (!keyDown) return;
       keyDown = false;
       clearTimeout(timers.key); timers.key = 0;
-      if (!enqueued && X.p42_keyup()) run();
+      const kr = !enqueued && X.p42_keyup();
+      if (dm42) X.p42_grmod_check();
+      flush();
+      if (kr) run();
       scheduleSave();
     }
     function save() {
@@ -1354,6 +1368,9 @@ setSrc(saved || SAMPLE); doEncode();
       copy: () => { if (X.p42_running()) return null; const p = X.p42_copy(); if (!p) return ''; const s = cstrAt(p); X.p42_free(p); return s; },
       paste: s => { withStr(s, p => X.p42_paste(p)); scheduleSave(); },
       annunciators: () => ({ ...ann }),
+      // DM42 mode: follow the GrMod variable (created if missing); onGrMod(value) is called whenever it changes.
+      // Returns GrMod's value now (-1: none).
+      dm42Mode: on => { dm42 = !!on; return X.p42_dm42_mode(on ? 1 : 0); },
     };
   }
   root.createPlus42 = createPlus42;
@@ -1460,7 +1477,7 @@ setSrc(saved || SAMPLE); doEncode();
     ctx.fillStyle = LCD_INK;
     const { bits, w, h } = frame;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
-    $('lcdCap').textContent = `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
+    $('lcdCap').textContent = graphics() ? `${w} × ${h} pixels · DM42 graphics, GrMod ${grmodValue}` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
   }
   let pending = false;
   const onDisplay = (bits, w, h) => { frame = { bits, w, h }; if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; paint(); }); } };
@@ -1481,8 +1498,15 @@ setSrc(saved || SAMPLE); doEncode();
   }
 
   // ---- display size ----
+  // DM42 mode (Plus42 mode off): the screen works like a DM42's. The DM42 firmware switches to 400 x 240
+  // pixels while the variable GrMod is 2 or 3 (200 x 120 for 1) and back to the normal display for 0;
+  // the shell creates GrMod and reports every change. Plus42 mode: plain Plus42, any display size.
   const plus42 = () => $('p42').checked;
+  const GRMOD = { 1: { rows: 15, cols: 33 }, 2: { rows: 30, cols: 67 }, 3: { rows: 30, cols: 67 } };
+  let grmodValue = 0;
+  const graphics = () => !plus42() && GRMOD[grmodValue];
   function wantedSize() {
+    if (graphics()) return GRMOD[grmodValue];
     if (!plus42() || !SIZES[sizeKey]) return SIZES.dm42;
     if (sizeKey !== 'custom') return SIZES[sizeKey];
     const r = Math.min(Math.max(+$('dsRows').value || 10, 2), 60), c = Math.min(Math.max(+$('dsCols').value || 22, 22), 133);
@@ -1492,7 +1516,9 @@ setSrc(saved || SAMPLE); doEncode();
     const on = plus42();
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
-    $('dsNote').textContent = on ? 'Plus42 mode is on: any size can be chosen, and programs can change it with SETDS.' : 'The calculator uses the DM42 screen. Turn on Plus42 mode (at the top of the page) to choose another size.';
+    $('dsNote').textContent = on ? 'Plus42 mode: plain Plus42. Any size can be chosen, and programs can change it with SETDS.'
+      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 1 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
+      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode (at the top of the page) for plain Plus42 and other sizes.';
   }
   function applySize() {
     syncSizeUi();
@@ -1505,7 +1531,13 @@ setSrc(saved || SAMPLE); doEncode();
   $('dsRows').value = store.get('dm42calcRows') || 10; $('dsCols').value = store.get('dm42calcCols') || 22;
   $('dsSize').addEventListener('change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });
   for (const id of ['dsRows', 'dsCols']) $(id).addEventListener('change', () => { store.set('dm42calcRows', $('dsRows').value); store.set('dm42calcCols', $('dsCols').value); applySize(); });
-  $('p42').addEventListener('change', applySize);
+  // DM42 mode on/off in the shell (it creates GrMod if needed), then the size
+  function applyMode() {
+    if (calc) grmodValue = Math.max(calc.dm42Mode(!plus42()), 0);
+    applySize();
+  }
+  const onGrMod = v => { grmodValue = Math.max(v, 0); applySize(); };
+  $('p42').addEventListener('change', applyMode);
   function onSizeRequest(rows, cols) { // SETDS from a program or the keyboard: only in Plus42 mode
     if (!plus42()) { applySize(); return; }
     sizeKey = 'custom'; $('dsRows').value = rows; $('dsCols').value = cols; store.set('dm42calcSize', sizeKey); applySize();
@@ -1534,7 +1566,7 @@ setSrc(saved || SAMPLE); doEncode();
         const wasm = await fetchWasm(), s = wantedSize();
         calc = await createPlus42({
           wasm, rows: s.rows, cols: s.cols, flags: 3, forceSize: true,
-          onDisplay, onAnnunciators: showAnn, onBeep: beep, onSizeRequest,
+          onDisplay, onAnnunciators: showAnn, onBeep: beep, onSizeRequest, onGrMod,
           onMessage: m => say(esc(m)), onPrint: t => console.log('[print]', t),
           loadState: () => { const v = store.get('dm42calcState'); return v ? b64.dec(v) : null; },
           saveState: b => store.set('dm42calcState', b64.enc(b)),
@@ -1542,7 +1574,7 @@ setSrc(saved || SAMPLE); doEncode();
         window.dm42calc = calc; // for testing from the console
         $('calcBody').classList.add('ready'); $('calcStart').hidden = true;
         addEventListener('pagehide', () => calc.save());
-        applySize();
+        applyMode();
         say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
       } catch (e) {
         starting = null; $('calcStart').disabled = false;
@@ -1568,7 +1600,7 @@ setSrc(saved || SAMPLE); doEncode();
     await start(); if (!calc) return;
     if (!$('calcReset').dataset.armed) { $('calcReset').dataset.armed = 1; $('calcReset').textContent = 'Click again to clear memory'; setTimeout(() => { delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator'; }, 3000); return; }
     delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator';
-    const s = wantedSize(); calc.reset(s.rows, s.cols); applySize();
+    const s = wantedSize(); calc.reset(s.rows, s.cols); applyMode();
     say('Calculator reset: memory cleared.');
   });
   $('calcCopy').addEventListener('click', async () => {

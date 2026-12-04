@@ -93,7 +93,12 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
   let P42 = false, SAW42 = false;
   const LOW = '÷×√∫░Σ▶π¿≤␊≥≠↵↓→←µ£°ÅÑÄ∡ᴇÆ…␛ÖÜ▒•';
   const toUni = b => b === 0x1e && P42 ? '↑' : b === 10 ? '[LF]' : b === 27 ? '[ESC]' : b < 32 ? LOW[b] : b === 127 ? '├' : b < 127 ? String.fromCharCode(b) : '\\x' + b.toString(16).toUpperCase().padStart(2, '0');
-  const bytesToStr = a => { if (Array.prototype.includes.call(a, 0x1e)) SAW42 = true; return Array.from(a, toUni).join(''); };
+  // A string with byte 1E (Plus42's ↑) suggests Plus42 text, but only if the rest is plain text: DM42 graphics
+  // strings (bitmaps for AGRAPH) are full of 1E and other control bytes, and are not Plus42.
+  const bytesToStr = a => {
+    if (Array.prototype.includes.call(a, 0x1e) && Array.prototype.every.call(a, b => b === 0x1e || (b >= 32 && b < 127))) SAW42 = true;
+    return Array.from(a, toUni).join('');
+  };
   function strToBytes(s) {
     const out = [];
     for (let i = 0; i < s.length; i++) {

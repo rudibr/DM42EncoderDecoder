@@ -3,6 +3,19 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.3.0] - 2026-12-04
+
+### Added
+- **DM42 mode**, on whenever Plus42 mode is off: the calculator's screen works like a DM42's. It shows the normal
+  large-font display, switches to 400 × 240-pixel graphics while a program sets `GrMod` to 2 or 3 (200 × 120 for 1)
+  and switches back for 0. `GrMod` is created when the calculator starts, as it always exists on a DM42, without
+  touching the stack. DM42 graphics programs (CHESS, PFAC …) run unchanged. Plus42 mode stays plain Plus42.
+  The work is done in the browser shell (`calc/web_shell.cc`, `plus42.js`, `calc.js`); the Plus42 core is unchanged.
+
+### Fixed
+- The decoder no longer turns on Plus42 mode for DM42 graphics strings (bitmaps for `AGRAPH`), which contain byte 1E
+  (Plus42's `↑`) among other control bytes.
+
 ## [4.2.0] - 2026-12-04
 
 ### Removed
