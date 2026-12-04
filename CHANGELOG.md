@@ -3,6 +3,17 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.2.0] - 2026-12-04
+
+### Removed
+- The **DM42 graphics (GrMod)** option, the automatic `0 STO "GrMod"` and the screen switching that followed `GrMod`.
+  The calculator now behaves exactly like Plus42, which has no `GrMod`: DM42-only firmware features are not emulated,
+  so DM42 programs that use `GrMod` stop with **Nonexistent**. The GrMod check is also gone from the browser shell
+  (`calc/web_shell.cc`), and `plus42.wasm` is rebuilt without it. The Plus42 core was never changed.
+
+### Kept
+- A program waiting in `GETKEY` is no longer ended by the automatic memory save or by Copy X (a fix in the browser shell, not related to GrMod).
+
 ## [4.1.0] - 2026-12-03
 
 ### Added
@@ -90,6 +101,7 @@ First versioned release.
 - Tests: `node tests/run.js` (offline unit tests, own test programs) and `node tests/online.js` (byte-for-byte against Thomas Okken's published program library: 84 files, all exact or equivalent).
 - GitHub Actions run the build check and tests on every pull request; releases are published from the Actions tab (Release → Run workflow) or by pushing a version tag; the page is served with GitHub Pages.
 
+[4.2.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v4.2.0
 [4.1.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v4.1.0
 [4.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v4.0.0
 [3.0.0]: https://github.com/rudibr/DM42EncoderDecoder/releases/tag/v3.0.0

@@ -18,8 +18,6 @@
 #include <string.h>
 #include "shell.h"
 #include "core_main.h"
-#include "core_variables.h"
-#include "core_phloat.h"
 
 #define JS(name) __attribute__((import_module("env"), import_name(#name)))
 #define EXPORT(name) __attribute__((export_name(#name)))
@@ -36,7 +34,6 @@ JS(js_message) void js_message(const char *msg);
 JS(js_powerdown) void js_powerdown();
 JS(js_print) void js_print(const char *text, int length);
 JS(js_set_skin_mode) void js_set_skin_mode(int mode);
-JS(js_grmod) void js_grmod(int value);
 }
 
 static double slice_start;
@@ -46,27 +43,8 @@ const char *shell_platform() { return "1.5.4 Web"; }
 void shell_blitter(const char *bits, int bpl, int x, int y, int w, int h) { js_blitter(bits, bpl, x, y, w, h); }
 void shell_beeper(int tone) { js_beeper(tone); }
 void shell_annunciators(int updn, int shf, int prt, int run, int g, int rad) { js_annunciators(updn, shf, prt, run, g, rad); }
-// DM42 graphics: the DM42 firmware switches its screen when a program stores into the variable
-// GrMod. The core calls shell_wants_cpu() after every program line, so the shell checks GrMod
-// there and, when it has changed, hands control back to the page at once, which switches the
-// display before the program goes on.
-static bool grmod_watch = false;
-static int grmod_last = -1;
-static int read_grmod() {
-    vartype *v = recall_var("GrMod", 5);
-    if (v == NULL || v->type != TYPE_REAL) return -1;
-    return (int) to_double(((vartype_real *) v)->x);
-}
-static bool grmod_changed() {
-    if (!grmod_watch) return false;
-    int g = read_grmod();
-    if (g == grmod_last) return false;
-    grmod_last = g;
-    js_grmod(g);
-    return true;
-}
-// Give the CPU back to the browser every ~30 ms while a program runs, or at once when GrMod changed.
-bool shell_wants_cpu() { return grmod_changed() || js_now() - slice_start > 30; }
+// Give the CPU back to the browser every ~30 ms while a program runs.
+bool shell_wants_cpu() { return js_now() - slice_start > 30; }
 void shell_delay(int duration) { (void) duration; }
 void shell_request_timeout3(int delay) { js_request_timeout3(delay); }
 void shell_request_display_size(int rows, int cols) { js_request_display_size(rows, cols); }
@@ -129,9 +107,5 @@ EXPORT(p42_save_state) void p42_save_state(const char *state_file) { core_save_s
 EXPORT(p42_cleanup) void p42_cleanup() { core_cleanup(); }
 EXPORT(p42_copy) char *p42_copy() { return core_copy(); }
 EXPORT(p42_paste) void p42_paste(const char *s) { core_paste(s); }
-// Turn GrMod watching on or off; returns the current value (-1: no GrMod variable).
-EXPORT(p42_grmod_watch) int p42_grmod_watch(int on) { grmod_watch = on != 0; grmod_last = read_grmod(); return grmod_last; }
-// Check GrMod after a key (calls js_grmod if it changed).
-EXPORT(p42_grmod_check) void p42_grmod_check() { grmod_changed(); }
 }
 
