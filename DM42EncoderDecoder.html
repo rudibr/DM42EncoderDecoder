@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.4.0
+  DM42EncoderDecoder 4.5.0
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -292,17 +292,48 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
   .skin-photo .krow.five .ck button{height:38px;min-height:38px}.skin-photo .krow.five .ck.num button{font-size:19px}
   .skin-photo .ck .cl{right:-11px;bottom:8px;font-size:9px}.skin-photo .krow.five .ck .cl{right:-12px;bottom:11px}
   .skin-photo .ck .cb{font-size:9px;bottom:-15px}}
+
+/* Night LED: the Photo Realistic case and layout (the calculator body has both classes), recoloured: a near-black
+   case, a red LED display, keys whose labels glow red and shifted labels glowing amber-red. With shift on, the
+   amber labels brighten and the red ones dim; a held key lights up. */
+.calcBody.skin-led{background:linear-gradient(180deg,#121213 0%,#0b0b0c 40%,#080809 100%);
+  box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px #1d1d20,inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 2px rgba(0,0,0,.7)}
+.skin-led .screen{background:#030303;box-shadow:inset 0 0 0 1px #1c0707,0 1px 0 rgba(255,255,255,.04)}
+.skin-led .screen::after{background:linear-gradient(115deg,rgba(255,255,255,.035) 0%,rgba(255,255,255,0) 40%)}
+.skin-led .annun{background:#060101;color:#ff3b26;text-shadow:0 0 6px rgba(255,40,20,.8)}
+.skin-led .annun span{opacity:.13;text-shadow:none}.skin-led .annun span.on{opacity:1;color:#ff3b26;text-shadow:0 0 6px rgba(255,40,20,.8)}
+.skin-led #lcd{box-shadow:none}.skin-led .lcdwrap{filter:none}
+.skin-led .lcdwrap::after{background:linear-gradient(120deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%)}
+.skin-led .lcdcap{color:#6b2a22}
+.skin-led .cs,.skin-led .ck .cl{color:#c9572a;text-shadow:0 0 5px rgba(220,80,30,.45);transition:color .12s,text-shadow .12s,opacity .12s}
+.skin-led .ck .cl{opacity:.75}
+.skin-led .ck .cb{color:#ff3b26;text-shadow:0 0 6px rgba(255,40,20,.8)}
+.skin-led .ck button,.skin-led .krow.five .ck button{color:#ff3b26;background:linear-gradient(180deg,#1b1b1d 0%,#121213 30%,#0c0c0d 100%);
+  text-shadow:0 0 7px rgba(255,45,25,.9),0 0 1px rgba(255,80,60,1);
+  box-shadow:0 0 0 1px #2a1212,0 3px 0 #050505,0 5px 6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);transition:color .12s,text-shadow .12s,opacity .12s}
+.skin-led .ck button:hover{background:linear-gradient(180deg,#221b1b 0%,#171313 30%,#0f0c0c 100%)}
+.skin-led .ck button.down,.skin-led .krow.five .ck button.down{color:#ff7a62;background:linear-gradient(180deg,#3a0f09 0%,#260805 40%,#1a0503 100%);
+  text-shadow:0 0 10px rgba(255,60,30,1),0 0 2px #ffb0a0;box-shadow:0 0 0 1px #ff3b26,0 0 14px rgba(255,50,30,.65),inset 0 0 10px rgba(255,50,30,.35)}
+.skin-led .krow .ck.shift button{background:linear-gradient(180deg,#1d140c 0%,#140d07 40%,#0d0804 100%);
+  box-shadow:0 0 0 1px #b8502a,0 0 7px rgba(220,80,30,.35),0 3px 0 #050505,inset 0 0 6px rgba(220,80,30,.18)}
+.skin-led .krow .ck.shift button:hover{background:linear-gradient(180deg,#26190e 0%,#1a1008 40%,#110a05 100%)}
+.skin-led .krow .ck.shift button.down{box-shadow:0 0 0 1px #e0703a,0 0 12px rgba(230,95,35,.6),inset 0 0 8px rgba(230,95,35,.3)}
+.skin-led .krow.soft button{background:linear-gradient(180deg,#19191b,#0c0c0d);box-shadow:0 0 0 1px #3a1010,0 3px 0 #050505,0 5px 6px rgba(0,0,0,.7)}
+.calcBody.skin-led.shifted .cs{color:#ef7a3e;text-shadow:0 0 7px rgba(240,100,40,.7)}
+.calcBody.skin-led.shifted .ck button{opacity:.55}
+.calcBody.skin-led.shifted .krow .ck.shift button{opacity:1;box-shadow:0 0 0 1px #e0703a,0 0 12px rgba(230,95,35,.6),inset 0 0 8px rgba(230,95,35,.3)}
+.calcBody.skin-led.shifted .krow.soft button{opacity:1}
 </style>
 </head>
 <body>
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.4.0</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.5.0</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.4.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.5.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -316,7 +347,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
-      <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys, or the flat Classic look.</li>
+      <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys; Night LED, a red LED display with keys glowing red and amber-red; or the flat Classic look.</li>
     </ol>
 
     <h3>How it works</h3>
@@ -338,7 +369,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.4.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.5.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>
@@ -397,7 +428,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
         <label>Columns<input type="number" id="dsCols" min="22" max="133"></label>
       </div>
       <p id="dsNote" class="dnote"></p>
-      <div class="drow"><label>Skin<select id="calcSkin"><option value="photo">Photo Realistic (default)</option><option value="classic">Classic</option></select></label></div>
+      <div class="drow"><label>Skin<select id="calcSkin"><option value="photo">Photo Realistic (default)</option><option value="led">Night LED</option><option value="classic">Classic</option></select></label></div>
       <label class="chk"><input type="checkbox" id="pcKeys" checked> Use PC keyboard (click the calculator first)</label>
     </div>
     <div id="calcStatus" class="cstatus" role="status" aria-live="polite">The calculator (about 3 MB) is downloaded the first time you start it. Memory and programs are kept in this browser.</div>
@@ -1445,8 +1476,10 @@ setSrc(saved || SAMPLE); doEncode();
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   // Skins: the look of the case, keys and display. The LCD colours are drawn on the canvas, so they are set here.
   const SKINS = { classic: { bg: '#e4ebcb', ink: '#071e22' },   // the colours of Plus42's own skin
-                  photo: { bg: '#d6d9cf', ink: '#14171a' } };   // a photo-realistic case, grey-white reflective LCD
-  let LCD_BG = SKINS.classic.bg, LCD_INK = SKINS.classic.ink;
+                  photo: { bg: '#d6d9cf', ink: '#14171a' },     // a photo-realistic case, grey-white reflective LCD
+                  // Night LED: red LED dots on black; the case and key layout of Photo Realistic, recoloured
+                  led: { bg: '#060101', ink: '#ff3b26', led: true, cls: 'skin-photo skin-led' } };
+  let LCD_BG = SKINS.classic.bg, LCD_INK = SKINS.classic.ink, ledSkin = false, ledCanvas = null;
   const W = 400, H = 240;                         // the DM42 screen
   // Display sizes: rows x columns of the core's 6x8-pixel character cells, drawn at an integer scale.
   const SIZES = {
@@ -1495,8 +1528,9 @@ setSrc(saved || SAMPLE); doEncode();
   // ---- skin ----
   function setSkin(name) {
     if (!SKINS[name]) name = 'photo';
-    for (const k of Object.keys(SKINS)) $('calcBody').classList.toggle('skin-' + k, k === name);
-    ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]);
+    for (const k of Object.keys(SKINS)) $('calcBody').classList.remove('skin-' + k);
+    $('calcBody').classList.add(...(SKINS[name].cls || 'skin-' + name).split(' '));
+    ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]); ledSkin = !!SKINS[name].led;
     $('calcSkin').value = name; store.set('dm42calcSkin', name);
     if (typeof paint === 'function') paint();
   }
@@ -1550,10 +1584,32 @@ setSrc(saved || SAMPLE); doEncode();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = LCD_BG; ctx.fillRect(0, 0, g.cw, g.box);
     if (!frame) return;
-    ctx.fillStyle = LCD_INK;
     const { bits, w, h } = frame;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
+    if (ledSkin) paintLed(g, dpr, bits, w, h);
+    else {
+      ctx.fillStyle = LCD_INK;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
+    }
     $('lcdCap').textContent = graphics() ? `${w} × ${h} pixels · DM42 graphics, GrMod ${grmodValue}` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
+  }
+  // Night LED: every lit pixel is a round LED dot, drawn once sharp and once blurred underneath as its glow.
+  // At small pixel sizes (DM42 graphics) the dots become squares and the glow is kept low, so detail stays sharp.
+  function paintLed(g, dpr, bits, w, h) {
+    ledCanvas = ledCanvas || document.createElement('canvas');
+    if (ledCanvas.width !== lcd.width || ledCanvas.height !== lcd.height) { ledCanvas.width = lcd.width; ledCanvas.height = lcd.height; }
+    const o = ledCanvas.getContext('2d'), s = g.s, round = s >= 2, r = s * 0.42;
+    o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, ledCanvas.width, ledCanvas.height); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.fillStyle = LCD_INK; o.beginPath();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) {
+      const px = g.x + x * s, py = g.y + y * s;
+      if (round) { o.moveTo(px + s / 2 + r, py + s / 2); o.arc(px + s / 2, py + s / 2, r, 0, 2 * Math.PI); } else o.rect(px, py, s, s);
+    }
+    o.fill();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = round ? 0.85 : 0.5; ctx.filter = `blur(${Math.round((round ? s * 1.2 : 1) * dpr)}px)`;
+    ctx.drawImage(ledCanvas, 0, 0);
+    ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.drawImage(ledCanvas, 0, 0);
+    ctx.restore();
   }
   let pending = false;
   const onDisplay = (bits, w, h) => { frame = { bits, w, h }; if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; paint(); }); } };

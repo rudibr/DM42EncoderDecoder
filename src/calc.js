@@ -6,8 +6,10 @@
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   // Skins: the look of the case, keys and display. The LCD colours are drawn on the canvas, so they are set here.
   const SKINS = { classic: { bg: '#e4ebcb', ink: '#071e22' },   // the colours of Plus42's own skin
-                  photo: { bg: '#d6d9cf', ink: '#14171a' } };   // a photo-realistic case, grey-white reflective LCD
-  let LCD_BG = SKINS.classic.bg, LCD_INK = SKINS.classic.ink;
+                  photo: { bg: '#d6d9cf', ink: '#14171a' },     // a photo-realistic case, grey-white reflective LCD
+                  // Night LED: red LED dots on black; the case and key layout of Photo Realistic, recoloured
+                  led: { bg: '#060101', ink: '#ff3b26', led: true, cls: 'skin-photo skin-led' } };
+  let LCD_BG = SKINS.classic.bg, LCD_INK = SKINS.classic.ink, ledSkin = false, ledCanvas = null;
   const W = 400, H = 240;                         // the DM42 screen
   // Display sizes: rows x columns of the core's 6x8-pixel character cells, drawn at an integer scale.
   const SIZES = {
@@ -56,8 +58,9 @@
   // ---- skin ----
   function setSkin(name) {
     if (!SKINS[name]) name = 'photo';
-    for (const k of Object.keys(SKINS)) $('calcBody').classList.toggle('skin-' + k, k === name);
-    ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]);
+    for (const k of Object.keys(SKINS)) $('calcBody').classList.remove('skin-' + k);
+    $('calcBody').classList.add(...(SKINS[name].cls || 'skin-' + name).split(' '));
+    ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]); ledSkin = !!SKINS[name].led;
     $('calcSkin').value = name; store.set('dm42calcSkin', name);
     if (typeof paint === 'function') paint();
   }
@@ -111,10 +114,32 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = LCD_BG; ctx.fillRect(0, 0, g.cw, g.box);
     if (!frame) return;
-    ctx.fillStyle = LCD_INK;
     const { bits, w, h } = frame;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
+    if (ledSkin) paintLed(g, dpr, bits, w, h);
+    else {
+      ctx.fillStyle = LCD_INK;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
+    }
     $('lcdCap').textContent = graphics() ? `${w} × ${h} pixels · DM42 graphics, GrMod ${grmodValue}` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
+  }
+  // Night LED: every lit pixel is a round LED dot, drawn once sharp and once blurred underneath as its glow.
+  // At small pixel sizes (DM42 graphics) the dots become squares and the glow is kept low, so detail stays sharp.
+  function paintLed(g, dpr, bits, w, h) {
+    ledCanvas = ledCanvas || document.createElement('canvas');
+    if (ledCanvas.width !== lcd.width || ledCanvas.height !== lcd.height) { ledCanvas.width = lcd.width; ledCanvas.height = lcd.height; }
+    const o = ledCanvas.getContext('2d'), s = g.s, round = s >= 2, r = s * 0.42;
+    o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, ledCanvas.width, ledCanvas.height); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.fillStyle = LCD_INK; o.beginPath();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) {
+      const px = g.x + x * s, py = g.y + y * s;
+      if (round) { o.moveTo(px + s / 2 + r, py + s / 2); o.arc(px + s / 2, py + s / 2, r, 0, 2 * Math.PI); } else o.rect(px, py, s, s);
+    }
+    o.fill();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = round ? 0.85 : 0.5; ctx.filter = `blur(${Math.round((round ? s * 1.2 : 1) * dpr)}px)`;
+    ctx.drawImage(ledCanvas, 0, 0);
+    ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.drawImage(ledCanvas, 0, 0);
+    ctx.restore();
   }
   let pending = false;
   const onDisplay = (bits, w, h) => { frame = { bits, w, h }; if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; paint(); }); } };
