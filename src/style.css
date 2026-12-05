@@ -196,3 +196,20 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 .calcBody.skin-led.shifted .krow .ck.shift button{opacity:1;box-shadow:0 0 0 1px #e0703a,0 0 12px rgba(230,95,35,.6),inset 0 0 8px rgba(230,95,35,.3)}
 .calcBody.skin-led.shifted .krow.soft button{opacity:1}
 .skin-led .krow.soft button.down{background:linear-gradient(180deg,#3a0f09 0%,#260805 40%,#1a0503 100%);box-shadow:0 0 0 1px #ff3b26,0 0 14px rgba(255,50,30,.65),inset 0 0 10px rgba(255,50,30,.35)}
+
+/* ---- shared by both pages: the menu strip (stand-alone page only), "in use in another window", landscape ---- */
+.calcBody{position:relative}
+.menuhit{display:none}
+.calcPaused{display:none;position:absolute;inset:0;z-index:5;border-radius:inherit;background:rgba(10,10,12,.82);color:#f2f2f0;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;font:500 15px "Inter Tight",sans-serif}
+.calcPaused p{margin:0;max-width:30ch;line-height:1.45}
+.calcBody.paused .calcPaused{display:flex}
+/* landscape (stand-alone page in a wide window): display and softkeys on the left, keyboard on the right */
+.calcBody.land{width:auto;max-width:none;display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto auto 1fr;column-gap:34px;align-items:start}
+.calcBody.land .screen{grid-column:1;grid-row:2;margin:0}
+.calcBody.land .lcdcap{grid-column:1;grid-row:3;margin:2px 0 0}
+.calcBody.land .krow.soft{grid-column:1;grid-row:4;margin:14px 0 0}
+.calcBody.land #calcKeys{grid-column:2;grid-row:1 / span 5;width:470px}
+.calcBody.land.skin-photo{width:auto;padding:26px 40px 26px 28px;border-radius:40px}
+.calcbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.calcbar .detach{gap:8px;text-decoration:none;color:var(--ink)}.calcbar .detach svg{color:var(--acc)}

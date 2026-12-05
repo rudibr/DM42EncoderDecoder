@@ -81,6 +81,23 @@ and the DM42 (34-digit decimal).
   rows × columns can be chosen, and programs can change it with `SETDS`.
 - **Memory** is kept in the browser between visits; **Reset calculator** clears it.
 
+### Stand-alone calculator and app
+
+**Open in own window / as app** (next to *Show Plus42 Calculator*) opens the calculator on its own page,
+[calc.html](https://rudibr.github.io/DM42EncoderDecoder/calc.html), which is also a direct link to it.
+
+- The calculator fills the window; in a wide window it switches to a landscape layout (display and softkeys on the
+  left, keyboard on the right).
+- **MENU**, the strip above the display, opens the menu: skin (with previews), **Load .txt** / **Load .raw**,
+  DM42 / Plus42 mode and display size, Copy X / Paste, PC keyboard, Reset. Files can also be dropped on the window.
+- **Install as an app:** in Chrome or Edge use *Install app* in the menu (or the browser's install button); on the
+  iPhone or iPad open the page in Safari and choose **Share → Add to Home Screen**; in Safari on a Mac,
+  **File → Add to Dock**. The app has its own icon and window, and works offline.
+- **One calculator, several windows:** the encoder/decoder page and the stand-alone calculator share the same memory.
+  Only one runs it at a time: opening the stand-alone calculator takes it over (the page shows *in use in its own
+  window*, with **Use it here** to take it back), **Load program into calculator** sends the program to the open
+  window, and closing that window hands the calculator back to the page.
+
 **How it works:** an illustrated explainer of the layers (page JavaScript, the browser shell, Plus42 compiled to
 WebAssembly) and of how Thomas Okken's C++ files are compiled into `plus42.wasm`, with a step-by-step key press:
 [rudibr.github.io/DM42EncoderDecoder/how-it-works.html](https://rudibr.github.io/DM42EncoderDecoder/how-it-works.html)
@@ -94,7 +111,9 @@ The page is built from the files in `src/`:
 |---|---|
 | `src/codec.js` | the encoder/decoder: instruction table, listing parser, byte encoding and decoding |
 | `src/ui.js` | the page logic |
-| `src/plus42.js`, `src/calc.js` | the calculator: the JavaScript side of the Plus42 shell, and the calculator on the page |
+| `src/plus42.js`, `src/calc.js` | the calculator: the JavaScript side of the Plus42 shell, and the calculator (shared by both pages) |
+| `src/calc.html`, `src/app.js`, `src/app.css`, `src/sw.js`, `manifest.webmanifest`, `icons/` | the stand-alone calculator `calc.html` and what makes it an installable app that works offline (`build.js` writes `calc.html` and `sw.js`) |
+| `src/calcbody.html`, `src/thumbs/`, `tools/` | the calculator's markup shared by both pages; skin previews and app icons, and the scripts that draw them |
 | `plus42.wasm` | Plus42 compiled to WebAssembly; built with `calc/build.sh` (see [`calc/README.md`](calc/README.md)) |
 | `docs/how-it-works.html` | the illustrated explainer of how the calculator is built and runs (published on the website as `how-it-works.html`) |
 | `src/style.css`, `src/index.html` | styles and page template |

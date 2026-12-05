@@ -79,7 +79,7 @@
     const cstr = s => { const b = new TextEncoder().encode(s + '\0'); const p = X.p42_malloc(b.length); new Uint8Array(mem.buffer).set(b, p); return p; };
     const withStr = (s, fn) => { const p = cstr(s); try { return fn(p); } finally { X.p42_free(p); } };
     const timers = { key: 0, t3: 0, run: 0, save: 0 };
-    let enqueued = false, keyDown = false, grmodPending = null, dm42 = false;
+    let enqueued = false, keyDown = false, grmodPending = null, dm42 = false, stopped = false;
     // GrMod changes are reported from inside the core; act on them only after it has returned
     const flush = () => { if (grmodPending !== null) { const v = grmodPending; grmodPending = null; opts.onGrMod && opts.onGrMod(v); } };
 
@@ -99,7 +99,7 @@
         opts.onAnnunciators && opts.onAnnunciators({ ...ann });
       },
       js_now: () => performance.now(),
-      js_request_timeout3(delay) { clearTimeout(timers.t3); timers.t3 = setTimeout(() => { timers.t3 = 0; const r = X.p42_timeout3(1); flush(); if (r) run(); }, delay); },
+      js_request_timeout3(delay) { clearTimeout(timers.t3); timers.t3 = setTimeout(() => { timers.t3 = 0; if (stopped) return; const r = X.p42_timeout3(1); flush(); if (r) run(); }, delay); },
       js_request_display_size(rows, cols) { if (opts.onSizeRequest) setTimeout(() => opts.onSizeRequest(rows, cols), 0); },
       js_time_date(tp, dp, wp) {
         const d = new Date(), v = new DataView(mem.buffer);
@@ -124,6 +124,7 @@
       if (timers.run) return;
       const step = () => {
         timers.run = 0;
+        if (stopped) return;
         const r = X.p42_keydown(0); flush();
         if (r & 1) timers.run = setTimeout(step, 0);
       };
@@ -145,7 +146,7 @@
     function cancelT3(key) {
       if (timers.t3 && key !== 28) { clearTimeout(timers.t3); timers.t3 = 0; X.p42_timeout3(0); }
     }
-    function scheduleSave() { clearTimeout(timers.save); timers.save = setTimeout(save, 1500); }
+    function scheduleSave() { if (stopped) return; clearTimeout(timers.save); timers.save = setTimeout(save, 1500); }
 
     // key: 1..37 (HP-42S key codes), or { cmd: 'SIN' } / { cmd, alpha: 'Σ' } for keys defined by command name
     function keydown(key) {
@@ -169,6 +170,7 @@
       scheduleSave();
     }
     function save() {
+      if (stopped) return;
       // core_save_state() ends a running program, also one waiting in GETKEY: save once it has stopped
       if (X.p42_running()) { scheduleSave(); return; }
       try {
@@ -207,6 +209,9 @@
 
     return {
       keydown, keyup, importRaw, save, reset,
+      // stop for good (another window takes over the calculator): no more timers, saves or display updates
+      stop: () => { stopped = true; for (const k in timers) { clearTimeout(timers[k]); timers[k] = 0; } opts.onDisplay = opts.onAnnunciators = null; },
+      running: () => !!X.p42_running(),
       resize: (r, c) => { setSize(r, c, opts.flags || 0); scheduleSave(); },
       size: () => ({ rows: disp.rows, cols: disp.cols, w: disp.w, h: disp.h }),
       menu: () => !!X.p42_menu(), alphaMenu: () => X.p42_alpha_menu(),

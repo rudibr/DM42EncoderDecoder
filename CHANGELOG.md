@@ -3,6 +3,23 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.7.0] - 2026-12-05
+
+### Added
+- **Stand-alone calculator, installable as an app:** `calc.html` shows only the calculator, filling its window, with a
+  landscape layout in wide windows. It is a direct link, and **Open in own window / as app** on the encoder/decoder
+  page opens it in a window of its own.
+- **Menu** from the strip above the display (stand-alone page): skin with previews, Load .txt / Load .raw (or drop a
+  file), DM42 / Plus42 mode and display size, Copy X / Paste, PC keyboard, Reset, install, about.
+- **App:** a web app manifest, icons and a service worker, so it can be installed (Chrome/Edge: Install app;
+  iPhone/iPad: Share → Add to Home Screen; Mac Safari: File → Add to Dock) and works offline.
+- **One calculator across windows:** the encoder/decoder page and the stand-alone calculator share memory and take
+  turns running it; a program loaded in the encoder/decoder goes to the open calculator window, and closing that
+  window hands the calculator back.
+
+### Changed
+- Both pages are built from the same calculator code and markup (`src/calc.js`, `src/calcbody.html`).
+
 ## [4.6.0] - 2026-12-05
 
 ### Added
