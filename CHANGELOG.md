@@ -3,6 +3,17 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.6.0] - 2026-12-05
+
+### Added
+- **Night LED skin for Free42 and Plus42** in `skins/` (`NightLED.layout` + `NightLED.gif`), drawn from the web page's
+  Night LED look. Free42 shows its 2-line display at the bottom of the LED window; Plus42 fills it, 22 × 10, like
+  the DM42 screen. Also as **Night LED Landscape** (`NightLED-Landscape.*`, 1000 × 515): display and softkeys on
+  the left, keyboard on the right. Install notes in `skins/README.md`.
+
+### Fixed
+- Night LED: a pressed softkey now lights up like the other keys.
+
 ## [4.5.0] - 2026-12-04
 
 ### Added
