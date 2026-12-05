@@ -58,7 +58,17 @@
 
   // ---- the menu, from the strip above the display ----
   const menu = $('menu');
-  $('menuBtn').addEventListener('click', () => { menu.showModal(); });
+  // screen measurements, shown in About: window, screen, the area used, safe areas (notch, home bar), scale
+  const probe = document.createElement('div'); probe.className = 'safeprobe'; document.body.appendChild(probe);
+  function diag() {
+    const ps = getComputedStyle(probe), px = v => Math.round(parseFloat(v) || 0), vv = window.visualViewport;
+    $('diag').textContent = `Screen info: window ${innerWidth}×${innerHeight}` + (vv ? ` (visible ${Math.round(vv.width)}×${Math.round(vv.height)})` : '') +
+      ` · screen ${screen.width}×${screen.height} · used ${$('stage').clientWidth}×${$('stage').clientHeight}` +
+      ` · safe areas ${px(ps.paddingTop)}/${px(ps.paddingRight)}/${px(ps.paddingBottom)}/${px(ps.paddingLeft)}` +
+      ` · ${fitMode}, scale ${(parseFloat(($('fit').style.transform.match(/scale\(([\d.]+)\)/) || [])[1]) || 1).toFixed(2)}` +
+      (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? ' · app' : ' · browser');
+  }
+  $('menuBtn').addEventListener('click', () => { diag(); menu.showModal(); });
   $('menuClose').addEventListener('click', () => menu.close());
   menu.addEventListener('click', ev => { if (ev.target === menu) menu.close(); }); // the backdrop
   menu.addEventListener('close', () => body.focus({ preventScroll: true }));

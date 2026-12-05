@@ -237,7 +237,8 @@
     for (;;) {
       const { done, value } = await reader.read(); if (done) break;
       parts.push(value); got += value.length;
-      say(`Loading the calculator… ${(got / 1048576).toFixed(1)}${total ? ' of ' + (total / 1048576).toFixed(1) : ''} MB`);
+      // Content-Length is the compressed size when the server compresses; then only the amount so far is shown
+      say(`Loading the calculator… ${(got / 1048576).toFixed(1)}${total && got <= total ? ' of ' + (total / 1048576).toFixed(1) : ''} MB`);
     }
     const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
     return (wasmModule = await WebAssembly.compile(all));

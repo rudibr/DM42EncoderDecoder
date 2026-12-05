@@ -69,3 +69,11 @@ body.wide .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform
 .app .calcBody.fill .ck{justify-content:center}
 .app .calcBody.fill .ck button{flex:1 1 auto;height:auto!important;max-height:72px}
 .app .calcBody.fill .ck .cl{bottom:auto;top:50%;transform:translateY(-10%)}
+/* labels a little larger than on the encoder page: on a phone the whole calculator is shown at about 80 % */
+.app .skin-photo .cs{font-size:15px;height:20px;letter-spacing:-.01em}
+.app .skin-photo .ck .cl{font-size:14px}
+.app .skin-photo .ck .cb{font-size:13px}
+.app .calcBody:not(.skin-photo) .cs{font-size:12.5px;height:17px}
+/* screen measurements in About, to help fit odd screens */
+#menu .diag{font:500 11px "JetBrains Mono",monospace;color:#7d8086;margin-top:10px}
+.safeprobe{position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
