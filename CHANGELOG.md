@@ -12,6 +12,8 @@ a new patch number for fixes, a new minor number for new features, a new major n
 - **Size** in the menu: **Fill screen** (the default on phones and tablets) uses the whole screen in portrait, the
   extra height going to taller keys and the gaps between rows, with the display kept in the DM42 shape;
   **Keep proportions** (the default on computers) shows the calculator exactly as drawn, scaled to fit.
+- **User guide** for the stand-alone calculator, with screenshots: `docs/calculator.md`, linked from the README, the
+  app's menu (About → User guide) and the About box.
 - The menu marks the chosen skin and layout plainly: the name in the heading, a yellow ring and a "✓ Selected" badge;
   the other skins are dimmed.
 

@@ -85,6 +85,7 @@ and the DM42 (34-digit decimal).
 
 **Open in own window / as app** (next to *Show Plus42 Calculator*) opens the calculator on its own page,
 [calc.html](https://rudibr.github.io/DM42EncoderDecoder/calc.html), which is also a direct link to it.
+The full user guide, with screenshots: **[docs/calculator.md](docs/calculator.md)**.
 
 - The calculator fills the window, in portrait by default. **Layout** in the menu switches to landscape (display and
   softkeys on the left, keyboard on the right) or Auto (whichever shows the calculator larger). **Size: Fill screen**
