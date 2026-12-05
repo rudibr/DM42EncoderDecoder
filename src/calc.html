@@ -29,12 +29,25 @@
 <dialog id="menu" aria-labelledby="menuTitle">
   <div class="mh"><h2 id="menuTitle">DM42 Calculator</h2><span class="ver">v{{VERSION}}</span><button type="button" class="x" id="menuClose" aria-label="Close menu">×</button></div>
   <section>
-    <h3>Skin</h3>
+    <h3>Skin: <span id="skinName" class="cur"></span></h3>
     <div class="skins" role="radiogroup" aria-label="Skin">
       <button type="button" role="radio" data-skin="photo"><img alt="" src="{{THUMB_PHOTO}}"><span>Photo Realistic</span></button>
       <button type="button" role="radio" data-skin="led"><img alt="" src="{{THUMB_LED}}"><span>Night LED</span></button>
       <button type="button" role="radio" data-skin="classic"><img alt="" src="{{THUMB_CLASSIC}}"><span>Classic</span></button>
     </div>
+    <h3 style="margin-top:16px">Layout: <span id="layoutName" class="cur"></span></h3>
+    <div class="seg" role="radiogroup" aria-label="Layout">
+      <button type="button" role="radio" data-layout="portrait">Portrait</button>
+      <button type="button" role="radio" data-layout="landscape">Landscape</button>
+      <button type="button" role="radio" data-layout="auto">Auto</button>
+    </div>
+    <p id="layoutNote"></p>
+    <h3 style="margin-top:16px">Size: <span id="fitName" class="cur"></span></h3>
+    <div class="seg" role="radiogroup" aria-label="Size">
+      <button type="button" role="radio" data-fit="fill">Fill screen</button>
+      <button type="button" role="radio" data-fit="keep">Keep proportions</button>
+    </div>
+    <p id="fitNote"></p>
   </section>
   <section>
     <h3>Load a program</h3>

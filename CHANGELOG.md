@@ -3,6 +3,18 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.7.1] - 2026-12-05
+
+### Changed
+- Stand-alone calculator: **portrait** with the Photo Realistic skin is the default. A new **Layout** choice in the menu:
+  Portrait, Landscape, or Auto (whichever shows the calculator larger in the window). Before, a window wider than tall
+  always switched to landscape.
+- **Size** in the menu: **Fill screen** (the default on phones and tablets) uses the whole screen in portrait, the
+  extra height going to taller keys and the gaps between rows, with the display kept in the DM42 shape;
+  **Keep proportions** (the default on computers) shows the calculator exactly as drawn, scaled to fit.
+- The menu marks the chosen skin and layout plainly: the name in the heading, a yellow ring and a "✓ Selected" badge;
+  the other skins are dimmed.
+
 ## [4.7.0] - 2026-12-05
 
 ### Added
