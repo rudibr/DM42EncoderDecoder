@@ -71,7 +71,7 @@ and the DM42 (34-digit decimal).
   works too) and the HP-42S keyboard.
 - **Skins:** **Photo Realistic** (default: a realistic dark case with raised keys, yellow labels and the ALPHA letters
   beside the keys), **Night LED** (a red LED display on black with keys glowing red and amber-red) or **Classic**
-  (flat), under Display → Skin.
+  (flat), under Display → Skin. Night LED is also available as a skin for Free42 and Plus42: see [skins/](skins/).
 - **PC keyboard:** click the calculator, then type. The keys follow Plus42's default key map (digits, Enter,
   Backspace, Esc = EXIT, F1–F6 = softkeys, letters directly in ALPHA mode).
 - **DM42 mode (default):** the screen works like a DM42's. It shows the normal large-font display, switches to
