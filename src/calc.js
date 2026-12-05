@@ -1,8 +1,11 @@
-// DM42EncoderDecoder — the calculator section: Plus42 (plus42.wasm) with a DM42-size display.
+// DM42EncoderDecoder — the calculator: Plus42 (plus42.wasm) with a DM42-size display. Shared by the
+// encoder/decoder page and the stand-alone calculator (calc.html); elements one page lacks are skipped.
 // Copyright (C) 2026 Rudi Bjørn Rasmussen. Plus42 core (C) 2004-2026 Thomas Okken.
 // SPDX-License-Identifier: GPL-2.0-only
 (() => {
   const $ = id => document.getElementById(id);
+  const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
+  const checked = id => !!($(id) && $(id).checked);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   // Skins: the look of the case, keys and display. The LCD colours are drawn on the canvas, so they are set here.
   const SKINS = { classic: { bg: '#e4ebcb', ink: '#071e22' },   // the colours of Plus42's own skin
@@ -41,7 +44,15 @@
     '-': [32], Escape: [33], 0: [34], '.': [35], ',': [35], '\\': [36], '+': [37], g: [28, 6], p: [28, 9] };
 
   let calc = null, starting = null, ann = {}, frame = null, sizeKey = store.get('dm42calcSize') || 'dm42';
-  const lcd = $('lcd'), ctx = lcd.getContext('2d'), say = h => { $('calcStatus').innerHTML = h; };
+  let zoom = 1; // the stand-alone page scales the calculator to its window; the canvas is drawn that much sharper
+  const dpr = () => (devicePixelRatio || 1) * zoom;
+  const lcd = $('lcd'), ctx = lcd.getContext('2d');
+  let toastTimer = 0;
+  const say = h => {
+    const el = $('calcStatus'); if (!el) return;
+    el.innerHTML = h;
+    if (el.classList.contains('toast')) { el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 5000); }
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---- keyboard ----
@@ -61,10 +72,13 @@
     for (const k of Object.keys(SKINS)) $('calcBody').classList.remove('skin-' + k);
     $('calcBody').classList.add(...(SKINS[name].cls || 'skin-' + name).split(' '));
     ({ bg: LCD_BG, ink: LCD_INK } = SKINS[name]); ledSkin = !!SKINS[name].led;
-    $('calcSkin').value = name; store.set('dm42calcSkin', name);
+    if ($('calcSkin')) $('calcSkin').value = name;
+    store.set('dm42calcSkin', name);
+    document.querySelectorAll('[data-skin]').forEach(e => e.setAttribute('aria-checked', e.dataset.skin === name));
     if (typeof paint === 'function') paint();
+    dispatchEvent(new CustomEvent('dm42skin', { detail: name }));
   }
-  $('calcSkin').addEventListener('change', () => setSkin($('calcSkin').value));
+  on('calcSkin', 'change', () => setSkin($('calcSkin').value));
   const keyOf = el => {
     if (el.dataset.soft) return +el.dataset.soft;
     if (el.dataset.key) return +el.dataset.key;
@@ -84,20 +98,20 @@
   lcd.addEventListener('pointerdown', ev => {
     if (!calc || !calc.menu()) return;
     const r = lcd.getBoundingClientRect(), g = geom();
-    const x = (ev.clientX - r.left) * W / r.width - g.x, y = (ev.clientY - r.top) * lcd.height / r.height / (devicePixelRatio || 1) - g.y;
+    const x = (ev.clientX - r.left) * g.cw / r.width - g.x, y = (ev.clientY - r.top) * g.box / r.height - g.y;
     if (y < (g.h - 8) * g.s || y > g.h * g.s) return;
     const k = Math.min(6, Math.max(1, Math.floor(x / (g.w * g.s / 6)) + 1));
     ev.preventDefault(); press(k);
   });
   $('calcBody').addEventListener('keydown', ev => {
-    if (!$('pcKeys').checked || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
+    if (!checked('pcKeys') || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
     let seq = PCKEYS[ev.key];
     if (calc && calc.alphaMenu() && ev.key.length === 1 && ev.key >= ' ' && ev.key <= '~') seq = [1024 + ev.key.charCodeAt(0)];
     if (!seq) return;
     ev.preventDefault();
     (async () => { for (let i = 0; i < seq.length; i++) { await press(seq[i]); if (i < seq.length - 1) calc && calc.keyup(); } })();
   });
-  $('calcBody').addEventListener('keyup', ev => { if ($('pcKeys').checked && calc) calc.keyup(); });
+  $('calcBody').addEventListener('keyup', ev => { if (checked('pcKeys') && calc) calc.keyup(); });
 
   // ---- display ----
   function geom() {
@@ -109,18 +123,18 @@
     return { w, h, s, cw, x: Math.floor((cw - w * s) / 2), y: Math.floor((box - h * s) / 2), box };
   }
   function paint() {
-    const g = geom(), dpr = devicePixelRatio || 1;
-    if (lcd.height !== Math.round(g.box * dpr) || lcd.width !== Math.round(g.cw * dpr)) { lcd.width = Math.round(g.cw * dpr); lcd.height = Math.round(g.box * dpr); lcd.style.height = g.box + 'px'; }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = geom(), d = dpr();
+    if (lcd.height !== Math.round(g.box * d) || lcd.width !== Math.round(g.cw * d)) { lcd.width = Math.round(g.cw * d); lcd.height = Math.round(g.box * d); lcd.style.height = g.box + 'px'; lcd.style.width = g.cw + 'px'; }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.fillStyle = LCD_BG; ctx.fillRect(0, 0, g.cw, g.box);
     if (!frame) return;
     const { bits, w, h } = frame;
-    if (ledSkin) paintLed(g, dpr, bits, w, h);
+    if (ledSkin) paintLed(g, d, bits, w, h);
     else {
       ctx.fillStyle = LCD_INK;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits[y * w + x]) ctx.fillRect(g.x + x * g.s, g.y + y * g.s, g.s, g.s);
     }
-    $('lcdCap').textContent = graphics() ? `${w} × ${h} pixels · DM42 graphics, GrMod ${grmodValue}` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
+    if ($('lcdCap')) $('lcdCap').textContent = graphics() ? `${w} × ${h} pixels · DM42 graphics, GrMod ${grmodValue}` : `${w} × ${h} pixels at ${+g.s.toFixed(2)}× · ${plus42() && sizeKey === 'hp42s' ? 'HP-42S display' : '400 × 240 DM42 screen'}`;
   }
   // Night LED: every lit pixel is a round LED dot, drawn once sharp and once blurred underneath as its glow.
   // At small pixel sizes (DM42 graphics) the dots become squares and the glow is kept low, so detail stays sharp.
@@ -163,7 +177,7 @@
   // DM42 mode (Plus42 mode off): the screen works like a DM42's. The DM42 firmware switches to 400 x 240
   // pixels while the variable GrMod is 2 or 3 (200 x 120 for 1) and back to the normal display for 0;
   // the shell creates GrMod and reports every change. Plus42 mode: plain Plus42, any display size.
-  const plus42 = () => $('p42').checked;
+  const plus42 = () => checked('p42');
   const GRMOD = { 1: { rows: 15, cols: 33 }, 2: { rows: 30, cols: 67 }, 3: { rows: 30, cols: 67 } };
   let grmodValue = 0;
   const graphics = () => !plus42() && GRMOD[grmodValue];
@@ -171,16 +185,19 @@
     if (graphics()) return GRMOD[grmodValue];
     if (!plus42() || !SIZES[sizeKey]) return SIZES.dm42;
     if (sizeKey !== 'custom') return SIZES[sizeKey];
-    const r = Math.min(Math.max(+$('dsRows').value || 10, 2), 60), c = Math.min(Math.max(+$('dsCols').value || 22, 22), 133);
+    const r = Math.min(Math.max(+($('dsRows') || {}).value || 10, 2), 60), c = Math.min(Math.max(+($('dsCols') || {}).value || 22, 22), 133);
     return { rows: r, cols: c };
   }
   function syncSizeUi() {
+    if (!$('dsSize')) return;
     const on = plus42();
+    if ($('dsCustom')) $('dsCustom').hidden = !on || sizeKey !== 'custom';
+    if ($('dsSizeRow')) $('dsSizeRow').hidden = !on;
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
     $('dsNote').textContent = on ? 'Plus42 mode: plain Plus42. Any size can be chosen, and programs can change it with SETDS.'
       : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 1 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
-      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode (at the top of the page) for plain Plus42 and other sizes.';
+      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
   }
   function applySize() {
     syncSizeUi();
@@ -190,26 +207,30 @@
     paint();
   }
   setSkin(store.get('dm42calcSkin') || 'photo');
-  $('dsSize').innerHTML = Object.entries(SIZES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
-  $('dsRows').value = store.get('dm42calcRows') || 10; $('dsCols').value = store.get('dm42calcCols') || 22;
-  $('dsSize').addEventListener('change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });
-  for (const id of ['dsRows', 'dsCols']) $(id).addEventListener('change', () => { store.set('dm42calcRows', $('dsRows').value); store.set('dm42calcCols', $('dsCols').value); applySize(); });
+  if ($('dsSize')) {
+    $('dsSize').innerHTML = Object.entries(SIZES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+    $('dsRows').value = store.get('dm42calcRows') || 10; $('dsCols').value = store.get('dm42calcCols') || 22;
+  }
+  on('dsSize', 'change', () => { sizeKey = $('dsSize').value; store.set('dm42calcSize', sizeKey); applySize(); });
+  for (const id of ['dsRows', 'dsCols']) on(id, 'change', () => { store.set('dm42calcRows', $('dsRows').value); store.set('dm42calcCols', $('dsCols').value); applySize(); });
   // DM42 mode on/off in the shell (it creates GrMod if needed), then the size
   function applyMode() {
     if (calc) grmodValue = Math.max(calc.dm42Mode(!plus42()), 0);
     applySize();
   }
   const onGrMod = v => { grmodValue = Math.max(v, 0); applySize(); };
-  $('p42').addEventListener('change', applyMode);
+  on('p42', 'change', applyMode);
   function onSizeRequest(rows, cols) { // SETDS from a program or the keyboard: only in Plus42 mode
     if (!plus42()) { applySize(); return; }
-    sizeKey = 'custom'; $('dsRows').value = rows; $('dsCols').value = cols; store.set('dm42calcSize', sizeKey); applySize();
+    sizeKey = 'custom'; if ($('dsRows')) { $('dsRows').value = rows; $('dsCols').value = cols; } store.set('dm42calcRows', rows); store.set('dm42calcCols', cols); store.set('dm42calcSize', sizeKey); applySize();
   }
 
   // ---- start (downloads plus42.wasm the first time) ----
   const b64 = { enc: u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); },
     dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+  let wasmModule = null; // compiled once; a calculator taken back from another window starts from it at once
   async function fetchWasm() {
+    if (wasmModule) return wasmModule;
     const res = await fetch('plus42.wasm');
     if (!res.ok) throw new Error('plus42.wasm: HTTP ' + res.status);
     const total = +res.headers.get('Content-Length') || 0, reader = res.body.getReader(), parts = []; let got = 0;
@@ -219,62 +240,139 @@
       say(`Loading the calculator… ${(got / 1048576).toFixed(1)}${total ? ' of ' + (total / 1048576).toFixed(1) : ''} MB`);
     }
     const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
-    return all;
+    return (wasmModule = await WebAssembly.compile(all));
   }
-  function start() {
+  // ---- one calculator at a time ----
+  // The encoder/decoder page and the stand-alone calculator (and any other tab) share the saved memory in this
+  // browser. Only one of them runs the calculator; the others show "in use in another window". A window that
+  // takes over asks the running one to save and stop first (BroadcastChannel), then starts from the saved state.
+  const chan = typeof BroadcastChannel === 'function' ? new BroadcastChannel('dm42calc') : null;
+  const me = Math.random().toString(36).slice(2), WHERE = document.body.dataset.calcWhere || 'page';
+  let paused = false, openedWindow = null;
+  const post = m => chan && chan.postMessage({ ...m, from: me, where: WHERE });
+  // ask the others; resolves with the replies that arrive within the time limit
+  const ask = (type, extra = {}, ms = 350) => new Promise(res => {
+    if (!chan) return res([]);
+    const id = Math.random().toString(36).slice(2), got = [];
+    const h = ev => { const m = ev.data; if (m && m.to === me && m.re === id) got.push(m); };
+    chan.addEventListener('message', h); post({ type, id, ...extra });
+    setTimeout(() => { chan.removeEventListener('message', h); res(got); }, ms);
+  });
+  const active = () => !!calc && !paused;
+  function pause(where) {
+    paused = true;
+    if (calc) { calc.stop(); calc = null; }
+    starting = null;
+    $('calcBody').classList.add('paused'); $('calcBody').classList.remove('ready');
+    const o = $('calcPaused');
+    if (o) o.querySelector('p').textContent = where === 'app' ? 'The calculator is open in its own window.' : where === 'page' ? 'The calculator is in use on the encoder/decoder page.' : 'The calculator is in use in another window.';
+  }
+  if (chan) chan.addEventListener('message', ev => {
+    const m = ev.data; if (!m || m.from === me || (m.to && m.to !== me)) return;
+    if (m.type === 'ping') { if (active()) post({ type: 'ack', to: m.from, re: m.id, active: true }); }
+    else if (m.type === 'claim') {
+      if (active()) { if (!calc.running()) calc.save(); pause(m.where); post({ type: 'ack', to: m.from, re: m.id, active: true }); }
+      else if (paused && $('calcPaused')) pause(m.where);
+    } else if (m.type === 'import') {
+      if (active()) { loadProgram(Uint8Array.from(m.bytes), m.names, true); post({ type: 'ack', to: m.from, re: m.id, active: true }); }
+    } else if (m.type === 'closed') {
+      // the window that had the calculator was closed: the page that opened it takes it back
+      if (paused && openedWindow && m.where === 'app') { openedWindow = null; resume(); }
+      else if (paused && $('calcPaused')) $('calcPaused').querySelector('p').textContent = 'The calculator window was closed.';
+    }
+  });
+  addEventListener('pagehide', () => { if (active()) { if (!calc.running()) calc.save(); post({ type: 'closed' }); } });
+  function resume() { paused = false; $('calcBody').classList.remove('paused'); return start(true); }
+
+  // take: true = take the calculator from another window; false = only start if no other window runs it
+  function start(take = false) {
     if (calc) return Promise.resolve();
+    if (paused && !take) return Promise.resolve();
     if (!starting) starting = (async () => {
-      $('calcStart').disabled = true;
+      if ($('calcStart')) $('calcStart').disabled = true;
       try {
-        const wasm = await fetchWasm(), s = wantedSize();
+        const wasm = await fetchWasm();
+        if (chan) {
+          if (!take && (await ask('ping')).some(r => r.active)) { pause(); starting = null; return; }
+          await ask('claim'); paused = false; $('calcBody').classList.remove('paused');
+        }
+        const s = wantedSize();
         calc = await createPlus42({
           wasm, rows: s.rows, cols: s.cols, flags: 3, forceSize: true,
           onDisplay, onAnnunciators: showAnn, onBeep: beep, onSizeRequest, onGrMod,
           onMessage: m => say(esc(m)), onPrint: t => console.log('[print]', t),
           loadState: () => { const v = store.get('dm42calcState'); return v ? b64.dec(v) : null; },
-          saveState: b => store.set('dm42calcState', b64.enc(b)),
+          saveState: b => { if (!paused) store.set('dm42calcState', b64.enc(b)); },
         });
         window.dm42calc = calc; // for testing from the console
-        $('calcBody').classList.add('ready'); $('calcStart').hidden = true;
-        addEventListener('pagehide', () => calc.save());
+        $('calcBody').classList.add('ready'); if ($('calcStart')) $('calcStart').hidden = true;
         applyMode();
-        say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
+        if (WHERE !== 'app') say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
+        else if (!store.get('dm42appTip')) { store.set('dm42appTip', 1); say('Calculator ready. Tap MENU above the display for skins, programs and more.'); }
       } catch (e) {
-        starting = null; $('calcStart').disabled = false;
+        starting = null; if ($('calcStart')) $('calcStart').disabled = false;
         say(`<span class="err">The calculator could not start: ${esc(e.message || e)}</span>`);
       }
     })();
     return starting;
   }
-  $('calcStart').addEventListener('click', () => start());
+  on('calcStart', 'click', () => start());
+  // "in use in another window" cover, with a button to take the calculator back
+  $('calcBody').insertAdjacentHTML('beforeend', '<div class="calcPaused" id="calcPaused"><p></p><button type="button" class="pri" id="calcTake">Use it here</button></div>');
+  on('calcTake', 'click', () => { openedWindow = null; resume(); });
+
+  // program bytes into the calculator; when another window runs it, they are sent there
+  async function loadProgram(bytes, names, remote = false) {
+    if (paused) {
+      const r = await ask('import', { bytes: Array.from(bytes), names }, 600);
+      if (r.some(x => x.active)) { say(`Sent ${esc(names.join(', '))} to the calculator in its own window.`); if (openedWindow && !openedWindow.closed) openedWindow.focus(); return true; }
+      await resume(); // nobody answered: take the calculator back here
+    }
+    await start(); if (!calc) return false;
+    calc.importRaw(bytes);
+    say(`Loaded ${esc(names.join(', ') || 'the program')} (${bytes.length} bytes)${remote ? ' from the encoder/decoder' : ''}. Press XEQ and pick it from the menu.`);
+    return true;
+  }
+  const progNames = progs => progs.map(p => (p.lines.find(l => /^LBL "/.test(l.text)) || { text: 'END' }).text.replace(/^LBL /, ''));
 
   // ---- buttons ----
-  $('calcLoad').addEventListener('click', async () => {
+  on('calcLoad', 'click', async () => {
     const e = DM42.encode($('src').value, { plus42: plus42() });
     if (!e.progs.length) { say('<span class="err">There is no program to load: type or open one first.</span>'); return; }
     if (e.errors.length) { say(`<span class="err">${e.errors.length} line${e.errors.length > 1 ? 's' : ''} could not be encoded; fix ${e.errors.length > 1 ? 'them' : 'it'} first (see the status above after Encode).</span>`); return; }
-    await start(); if (!calc) return;
-    calc.importRaw(e.bytes);
-    const names = e.progs.map(p => (p.lines.find(l => /^LBL "/.test(l.text)) || { text: 'END' }).text.replace(/^LBL /, ''));
-    say(`Loaded ${e.progs.length} program${e.progs.length > 1 ? 's' : ''} (${e.bytes.length} bytes): ${esc(names.join(', '))}. Press XEQ and pick it from the menu.`);
-    $('calcBody').focus({ preventScroll: true });
+    if (await loadProgram(e.bytes, progNames(e.progs)) && !paused) $('calcBody').focus({ preventScroll: true });
   });
-  $('calcReset').addEventListener('click', async () => {
+  on('calcReset', 'click', async () => {
     await start(); if (!calc) return;
     if (!$('calcReset').dataset.armed) { $('calcReset').dataset.armed = 1; $('calcReset').textContent = 'Click again to clear memory'; setTimeout(() => { delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator'; }, 3000); return; }
     delete $('calcReset').dataset.armed; $('calcReset').textContent = 'Reset calculator';
     const s = wantedSize(); calc.reset(s.rows, s.cols); applyMode();
     say('Calculator reset: memory cleared.');
   });
-  $('calcCopy').addEventListener('click', async () => {
+  on('calcCopy', 'click', async () => {
     if (!calc) return;
     const x = calc.copy();
     if (x === null) { say('A program is running or waiting for a key; copy X when it has finished.'); return; }
     try { await navigator.clipboard.writeText(x); say('Copied X (or the ALPHA register) to the clipboard.'); } catch { say(esc(x)); }
   });
+  on('calcPaste', 'click', async () => {
+    await start(); if (!calc) return;
+    try { const t = await navigator.clipboard.readText(); calc.paste(t); say('Pasted into X.'); }
+    catch { say('The browser did not allow reading the clipboard.'); }
+  });
   syncSizeUi(); paint();
+  // ---- open the stand-alone calculator in its own window; it takes the calculator over when it starts ----
+  on('calcDetach', 'click', ev => {
+    ev.preventDefault();
+    const h = Math.min(screen.availHeight - 40, 980), w = Math.round(Math.min(h * 0.56, screen.availWidth));
+    const win = open('calc.html', 'dm42calc', `popup,width=${w},height=${h}`);
+    if (win) { openedWindow = win; win.focus(); } else location.href = 'calc.html';
+  });
+  // for the stand-alone page (calc.html)
+  window.DM42Calc = { start, resume, loadProgram, progNames, setSkin, say, esc, plus42, applyMode,
+    setZoom: z => { if (Math.abs(z - zoom) > 0.01) { zoom = z; paint(); } }, active, skins: Object.keys(SKINS) };
   // ---- show / hide: collapsed by default; plus42.wasm is only downloaded once the calculator is shown ----
-  $('calcToggle').addEventListener('click', () => {
+  on('calcToggle', 'click', () => {
     const show = $('calcSec').hidden;
     $('calcSec').hidden = !show;
     $('calcToggle').setAttribute('aria-expanded', show);

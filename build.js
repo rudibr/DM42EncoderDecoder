@@ -1,11 +1,12 @@
-// Builds DM42EncoderDecoder.html (one self-contained file) from src/.
-//   node build.js          write the file
-//   node build.js --check  exit 1 if the committed file is out of date (used by CI)
+// Builds from src/: DM42EncoderDecoder.html (the encoder/decoder with the calculator), calc.html (the stand-alone
+// calculator, installable as an app) and sw.js (its offline cache). Both pages share the calculator's code.
+//   node build.js          write the files
+//   node build.js --check  exit 1 if a committed file is out of date (used by CI)
 // SPDX-License-Identifier: GPL-2.0-only
 const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const { version } = require('./package.json');
-const OUT = path.join(__dirname, 'DM42EncoderDecoder.html');
+
 
 const fonts = [
   ['Inter Tight', 500, 'InterTight-500.woff2'], ['Inter Tight', 600, 'InterTight-600.woff2'],
@@ -44,21 +45,43 @@ ${fontNotice}
 `;
 
 const fill = s => s.replace(/\{\{VERSION\}\}/g, version);
-const html = fill(src('index.html'))
-  .replace('<!--{{HEADER_COMMENT}}-->', () => `<!--${header}-->`)
-  .replace('/*{{FONTS}}*/', () => fonts)
-  .replace('/*{{STYLE}}*/', () => fill(src('style.css')).trimEnd())
-  .replace('/*{{CODEC}}*/', () => fill(src('codec.js')).replace(/\nif \(typeof module[^\n]*\n?$/, '\n').trimEnd())
-  .replace('/*{{UI}}*/', () => fill(src('ui.js')).trimEnd())
-  .replace('/*{{PLUS42}}*/', () => src('plus42.js').trimEnd())
-  .replace('/*{{CALC}}*/', () => fill(src('calc.js')).trimEnd());
-if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error('unfilled placeholder: ' + html.match(/\{\{[A-Z_]+\}\}/)[0]);
+// skin previews for the stand-alone calculator's menu (src/thumbs/*.jpg, made with tools/thumbs.py)
+const thumb = name => {
+  const f = path.join(__dirname, 'src', 'thumbs', name + '.jpg');
+  return fs.existsSync(f) ? 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64') : 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+};
+const page = file => {
+  const html = fill(src(file))
+    .replace('<!--{{HEADER_COMMENT}}-->', () => `<!--${header}-->`)
+    .replace('<!--{{CALCBODY}}-->', () => src('calcbody.html').trimEnd())
+    .replace('/*{{FONTS}}*/', () => fonts)
+    .replace('/*{{STYLE}}*/', () => fill(src('style.css')).trimEnd())
+    .replace('/*{{APPSTYLE}}*/', () => src('app.css').trimEnd())
+    .replace('/*{{CODEC}}*/', () => fill(src('codec.js')).replace(/\nif \(typeof module[^\n]*\n?$/, '\n').trimEnd())
+    .replace('/*{{UI}}*/', () => fill(src('ui.js')).trimEnd())
+    .replace('/*{{PLUS42}}*/', () => src('plus42.js').trimEnd())
+    .replace('/*{{CALC}}*/', () => fill(src('calc.js')).trimEnd())
+    .replace('/*{{APP}}*/', () => src('app.js').trimEnd())
+    .replace(/\{\{THUMB_([A-Z]+)\}\}/g, (_, n) => thumb(n.toLowerCase()));
+  if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error(file + ': unfilled placeholder: ' + html.match(/\{\{[A-Z_]+\}\}/)[0]);
+  return html;
+};
+const outputs = [
+  ['DM42EncoderDecoder.html', page('index.html')],
+  ['calc.html', page('calc.html')],
+  ['sw.js', fill(src('sw.js'))],
+];
 
-if (process.argv.includes('--check')) {
-  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  if (cur !== html) { console.error('DM42EncoderDecoder.html is out of date: run "node build.js" and commit the result.'); process.exit(1); }
-  console.log('DM42EncoderDecoder.html is up to date.');
-} else {
-  fs.writeFileSync(OUT, html);
-  console.log(`Built DM42EncoderDecoder.html ${version} (${(html.length / 1024).toFixed(0)} KB)`);
+let stale = false;
+for (const [name, text] of outputs) {
+  const out = path.join(__dirname, name);
+  if (process.argv.includes('--check')) {
+    const cur = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+    if (cur !== text) { console.error(`${name} is out of date: run "node build.js" and commit the result.`); stale = true; }
+    else console.log(`${name} is up to date.`);
+  } else {
+    fs.writeFileSync(out, text);
+    console.log(`Built ${name} ${version} (${(text.length / 1024).toFixed(0)} KB)`);
+  }
 }
+if (stale) process.exit(1);

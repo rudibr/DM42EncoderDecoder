@@ -31,6 +31,9 @@ jobs:
           cp DM42EncoderDecoder.html _site/DM42EncoderDecoder.html
           cp plus42.wasm _site/plus42.wasm
           cp docs/how-it-works.html _site/how-it-works.html
+          cp calc.html sw.js manifest.webmanifest _site/
+          cp -r icons _site/icons
+          cp -r skins _site/skins
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

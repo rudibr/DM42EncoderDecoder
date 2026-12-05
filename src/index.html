@@ -10,7 +10,7 @@
 /*{{STYLE}}*/
 </style>
 </head>
-<body>
+<body data-calc-where="page">
 <header>
   <h1>DM42 <b>⇄</b> RAW <span class="ver">v{{VERSION}}</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
@@ -32,6 +32,7 @@
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
+      <li><b>Open in own window / as app</b>: the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window.</li>
       <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys; Night LED, a red LED display with keys glowing red and amber-red; or the flat Classic look.</li>
     </ol>
 
@@ -64,7 +65,7 @@
   <button class="pri" id="enc" title="Ctrl+Enter">Encode →</button>
   <button class="pri" id="dec">← Decode</button>
   <label class="chk"><input type="checkbox" id="renum" checked> Renumber listing on encode</label>
-  <label class="chk" title="Plus42 listings: ↑ in strings is byte 1E, 'A*B' and `A*B` as an instruction are equations, 12_km is a unit value. Off by default."><input type="checkbox" id="p42"> Plus42 mode</label>
+  <label class="chk" title="Plus42 listings: ↑ in strings is byte 1E, 'A*B' and `A*B` as an instruction are equations, 12_km is a unit value. Off by default."><input type="checkbox" id="p42" data-where="(at the top of the page)"> Plus42 mode</label>
   <span id="modeTag" aria-live="polite">DM42</span>
   <span class="sep"></span>
   <label class="btn" title="Open a program listing (.txt) and encode it">Load .txt<input type="file" id="fileTxt" accept=".txt,.42s,.free42,.hp42s,.lst,text/plain"></label>
@@ -86,20 +87,13 @@
 </main>
 <div id="split" class="split" role="separator" aria-orientation="horizontal" tabindex="0" aria-controls="src hex" aria-label="Drag to make the listing and hex boxes taller or shorter (arrow keys work too; double-click resets)" title="Drag to resize · double-click to reset"><span></span></div>
 <div id="status" role="status" aria-live="polite"><span class="ok">Ready.</span></div>
-<div class="calcbar"><button type="button" id="calcToggle" aria-expanded="false" aria-controls="calcSec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Show Plus42 Calculator</span></button></div>
+<div class="calcbar"><button type="button" id="calcToggle" aria-expanded="false" aria-controls="calcSec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Show Plus42 Calculator</span></button><a href="calc.html" id="calcDetach" class="btn detach" title="Open the calculator in its own window (link: calc.html). It can be installed as an app from there."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span>Open in own window / as app</span></a></div>
 <section class="calc" id="calcSec" aria-labelledby="calcTitle" hidden>
-  <div class="calcBody skin-photo" id="calcBody" tabindex="0" aria-label="Calculator. With PC keyboard on, type here.">
-    <div class="screen"><div class="annun" aria-hidden="true"><span id="an_updn">▲▼</span><span id="an_shf">⇧</span><span id="an_prt">PRT</span><span id="an_run">RUN</span><span id="an_rad">RAD</span></div>
-    <div class="lcdwrap"><canvas id="lcd" width="400" height="240" aria-label="Calculator display"></canvas>
-      <button type="button" class="pri" id="calcStart">Start calculator</button></div></div>
-    <div id="lcdCap" class="lcdcap">400 × 240 · DM42 screen</div>
-    <div class="krow six soft"><div class="ck"><span class="cs"></span><button type="button" data-soft="1" aria-label="Softkey 1"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="2" aria-label="Softkey 2"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="3" aria-label="Softkey 3"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="4" aria-label="Softkey 4"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="5" aria-label="Softkey 5"></button></div><div class="ck"><span class="cs"></span><button type="button" data-soft="6" aria-label="Softkey 6"></button></div></div>
-    <div id="calcKeys"></div>
-  </div>
+<!--{{CALCBODY}}-->
   <div class="calcSide">
     <span class="badge">New in 4.0</span>
     <h2 id="calcTitle">Run it on a calculator</h2>
-    <p>The encoded program goes straight into a real Plus42, running in this page with the DM42's 400 × 240 screen and its six softkeys. No file to save and import: press <b>Load program into calculator</b>, then XEQ.</p>
+    <p>The encoded program goes straight into a real Plus42, running in this page with the DM42's 400 × 240 screen and its six softkeys. No file to save and import: press <b>Load program into calculator</b>, then XEQ. Or open it in its <a href="calc.html">own window</a>, which can be installed as an app.</p>
     <div class="cbtns">
       <button type="button" class="pri" id="calcLoad">Load program into calculator</button>
       <button type="button" id="calcReset">Reset calculator</button>
