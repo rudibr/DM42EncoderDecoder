@@ -8,7 +8,8 @@ a new patch number for fixes, a new minor number for new features, a new major n
 ### Added
 - **Night LED skin for Free42 and Plus42** in `skins/` (`NightLED.layout` + `NightLED.gif`), drawn from the web page's
   Night LED look. Free42 shows its 2-line display at the bottom of the LED window; Plus42 fills it, 22 × 10, like
-  the DM42 screen. Install notes in `skins/README.md`.
+  the DM42 screen. Also as **Night LED Landscape** (`NightLED-Landscape.*`, 1000 × 515): display and softkeys on
+  the left, keyboard on the right. Install notes in `skins/README.md`.
 
 ### Fixed
 - Night LED: a pressed softkey now lights up like the other keys.

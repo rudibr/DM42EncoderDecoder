@@ -1,6 +1,11 @@
-# Night LED skin for Free42 and Plus42
+# Night LED skins for Free42 and Plus42
+
+Two skins: **Night LED** (portrait, 510 × 912) and **Night LED Landscape** (1000 × 515, display and softkeys on the
+left, keyboard on the right).
 
 ![Night LED](NightLED.gif)
+
+![Night LED Landscape](NightLED-Landscape.gif)
 
 The calculator's **Night LED** look from the web page, as a skin for Thomas Okken's
 [Free42](https://thomasokken.com/free42/) and [Plus42](https://thomasokken.com/plus42/):
@@ -14,7 +19,8 @@ Free42 and Plus42 draw the display themselves, so the LEDs are square pixels wit
 
 ## Install
 
-Copy both files, `NightLED.layout` and `NightLED.gif`, into the skins folder, then pick **Night LED** in the Skin menu:
+Copy both files of a skin (`NightLED.layout` + `NightLED.gif`, or `NightLED-Landscape.layout` + `NightLED-Landscape.gif`)
+into the skins folder, then pick it in the Skin menu:
 
 | System | Folder |
 | --- | --- |
@@ -23,4 +29,4 @@ Copy both files, `NightLED.layout` and `NightLED.gif`, into the skins folder, th
 | Linux | `~/.local/share/free42` (`~/.local/share/plus42`) |
 | Android / iOS | Main Menu → Select Skin → Load (iOS: or upload with the built-in HTTP server) |
 
-The image is 510 × 912 pixels; the GIF is 1020 pixels wide because the right half holds the pressed keys and lit annunciators.
+Each GIF is twice as wide as the skin: the right half holds the pressed keys and lit annunciators.
