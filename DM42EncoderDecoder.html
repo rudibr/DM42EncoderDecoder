@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.7.0
+  DM42EncoderDecoder 4.7.1
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -345,13 +345,13 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 </head>
 <body data-calc-where="page">
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.7.0</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.7.1</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.7.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.7.1</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -365,7 +365,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
-      <li><b>Open in own window / as app</b>: the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window.</li>
+      <li><b>Open in own window / as app</b>: the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window. See the <a href="https://github.com/rudibr/DM42EncoderDecoder/blob/main/docs/calculator.md" target="_blank" rel="noopener">user guide</a>.</li>
       <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys; Night LED, a red LED display with keys glowing red and amber-red; or the flat Classic look.</li>
     </ol>
 
@@ -388,7 +388,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.7.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.7.1. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>

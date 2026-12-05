@@ -3,17 +3,57 @@
 (() => {
   const $ = id => document.getElementById(id), C = window.DM42Calc, body = $('calcBody');
 
-  // ---- fit the calculator to the window; landscape layout when the window is clearly wider than tall ----
+  // ---- layout and fitting the calculator to the window ----
+  // Portrait (the default) or landscape; Auto picks the one that shows the calculator larger in this window.
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  const LAYOUTS = { portrait: 'Portrait', landscape: 'Landscape', auto: 'Auto' };
+  let layout = LAYOUTS[store.get('dm42calcLayout')] ? store.get('dm42calcLayout') : 'portrait', fitting = false;
+  // Size: Fill screen (default on phones and tablets) uses the whole width, and the extra height goes to taller keys
+  // and the gaps between rows; Keep proportions shows the calculator exactly as drawn, scaled to fit.
+  const FITS = { fill: 'Fill screen', keep: 'Keep proportions' };
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let fitMode = FITS[store.get('dm42calcFit')] ? store.get('dm42calcFit') : touch ? 'fill' : 'keep';
+  let m = 10;
+  const zoomFor = (land, W, H) => { body.classList.toggle('land', land); return Math.min((W - 2 * m) / body.offsetWidth, (H - 2 * m) / body.offsetHeight); };
   function fit() {
+    if (fitting) return; fitting = true;
+    body.classList.remove('fill'); body.style.height = '';
+    m = fitMode === 'fill' ? 0 : 10;
     const W = $('stage').clientWidth, H = $('stage').clientHeight;
-    body.classList.toggle('land', W > H * 1.15); document.body.classList.toggle('wide', W > H * 1.15);
-    const w = body.offsetWidth, h = body.offsetHeight, m = 10;
-    const z = Math.max(0.2, Math.min((W - 2 * m) / w, (H - 2 * m) / h));
+    let land = layout === 'landscape';
+    if (layout === 'auto') land = zoomFor(true, W, H) > zoomFor(false, W, H);
+    let z = Math.max(0.2, zoomFor(land, W, H));
+    // Fill screen in portrait: scale to the full width, then make the case as tall as the screen
+    if (fitMode === 'fill' && !land) {
+      const zw = W / body.offsetWidth, tall = H / zw;
+      if (tall > body.offsetHeight + 4) { z = zw; body.classList.add('fill'); body.style.height = tall + 'px'; }
+    }
+    document.body.classList.toggle('wide', land);
     $('fit').style.transform = `translate(-50%,-50%) scale(${z})`;
     C.setZoom(z);
+    $('layoutNote').textContent = layout === 'auto' ? `Auto: ${land ? 'landscape' : 'portrait'} now, as it shows the calculator larger in this window.` : '';
+    $('fitNote').textContent = fitMode === 'fill' ? (land ? 'In landscape the calculator keeps its proportions, as large as the window allows.' : 'The keys and the gaps between them grow to use the whole height; the display keeps the DM42 shape.') : '';
+    fitting = false;
   }
+  function setFit(name) {
+    fitMode = name; store.set('dm42calcFit', name);
+    document.querySelectorAll('[data-fit]').forEach(b => b.setAttribute('aria-checked', b.dataset.fit === name));
+    $('fitName').textContent = FITS[name];
+    fit();
+  }
+  document.querySelectorAll('[data-fit]').forEach(b => b.addEventListener('click', () => setFit(b.dataset.fit)));
+  function setLayout(name) {
+    layout = name; store.set('dm42calcLayout', name);
+    document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-checked', b.dataset.layout === name));
+    $('layoutName').textContent = LAYOUTS[name];
+    fit();
+  }
+  document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layout)));
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200));
-  addEventListener('dm42skin', () => requestAnimationFrame(fit));
+  const SKIN_NAMES = { photo: 'Photo Realistic', led: 'Night LED', classic: 'Classic' };
+  const showSkin = name => { $('skinName').textContent = SKIN_NAMES[name] || name; };
+  addEventListener('dm42skin', ev => { showSkin(ev.detail); requestAnimationFrame(fit); });
+  showSkin(store.get('dm42calcSkin') || 'photo');
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(body);
 
   // ---- the menu, from the strip above the display ----
@@ -75,6 +115,6 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // ---- start: this window takes the calculator over (another tab using it hands it on) ----
-  fit();
+  setFit(fitMode); setLayout(layout);
   C.resume();
 })();

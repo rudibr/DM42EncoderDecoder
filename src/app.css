@@ -46,5 +46,26 @@ body.wide .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .skins button{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 9px!important;border-radius:12px!important}
 .skins img{width:100%;max-width:92px;height:auto;border-radius:8px;display:block}
-.skins button[aria-checked=true]{border-color:#e9e9e4!important;box-shadow:0 0 0 1px #e9e9e4}
+/* the chosen skin and layout are marked plainly: yellow ring, a check badge, the others dimmed */
+#menu h3 .cur{color:#f2c335;letter-spacing:.02em;text-transform:none;font-size:12px}
+.skins button{position:relative;opacity:.55;transition:opacity .15s}
+.skins button:hover{opacity:.85}
+.skins button[aria-checked=true]{opacity:1;border-color:#f2c335!important;box-shadow:0 0 0 2px #f2c335;background:#2b281f!important}
+.skins button[aria-checked=true]::after{content:"✓ Selected";position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:#f2c335;color:#1a1406;font:700 10px/1 "Inter Tight",sans-serif;padding:4px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.skins button[aria-checked=true] span{font-weight:600;color:#fff}
 .skins span{font-size:12px}
+#menu .skins{margin-top:14px}
+.seg{display:inline-flex;border:1px solid #3a3b40;border-radius:10px;overflow:hidden}
+#menu .seg button{border:0;border-radius:0;background:#2a2b2f;color:#b9bbc0;padding:8px 14px}
+#menu .seg button+button{border-left:1px solid #3a3b40}
+#menu .seg button[aria-checked=true]{background:#f2c335;color:#1a1406;font-weight:600}
+#menu .seg button[aria-checked=true]::before{content:"✓ "}
+/* Fill screen: the case is as tall as the screen; the key rows share the extra height (keys up to 72 px, the rest as space) */
+.app .calcBody.fill{display:flex;flex-direction:column}
+.app .calcBody.fill #calcKeys{flex:1;display:flex;flex-direction:column}
+.app .calcBody.fill #calcKeys .krow{flex:1 1 auto}
+.app .calcBody.fill .krow.soft{flex:0 0 auto}
+.app .calcBody.fill .ck{justify-content:center}
+.app .calcBody.fill .ck button{flex:1 1 auto;height:auto!important;max-height:72px}
+.app .calcBody.fill .ck .cl{bottom:auto;top:50%;transform:translateY(-10%)}
