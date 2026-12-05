@@ -89,7 +89,7 @@ textarea.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 .cstatus{padding:10px 12px;border-radius:8px;background:var(--pane);border:1px solid var(--line);font:13px/1.5 "JetBrains Mono",monospace;color:var(--ink);max-width:600px}
 .cstatus .err{color:var(--err)}
 .credit{font-size:12px!important}.credit a{color:var(--acc)}
-@media(max-width:520px){.calcBody{padding:14px 12px 18px}.calc{padding:14px}}
+@media(max-width:520px){body:not(.app) .calcBody{padding:14px 12px 18px}body:not(.app) .calc{padding:14px}}
 [hidden]{display:none!important}
 .dbox code{font-family:"JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:12px}
 .dbox label.chk{align-items:flex-start;line-height:1.4}.dbox label.chk input{margin-top:2px;flex:none}
@@ -158,12 +158,12 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 .skin-photo .krow.five .ck .cl{right:-18px;bottom:12px}
 .skin-photo .ck .cb{display:block;position:absolute;left:0;right:0;bottom:-19px;text-align:center;font:800 11px "Inter Tight",sans-serif;color:#e9e9e4}
 .skin-photo #calcKeys{padding-bottom:16px}
-@media(max-width:560px){.calcBody.skin-photo{padding:16px 22px 22px 12px;border-radius:26px 26px 34px 34px}.skin-photo .screen{padding:20px 8px 10px}
-  .skin-photo .krow{gap:3px 13px}.skin-photo .krow.five{gap:3px 16px}.skin-photo .krow.soft{margin:16px 0 8px;gap:0 10px}
-  .skin-photo .cs{height:14px;font-size:9px;letter-spacing:0}.skin-photo .ck button{font-size:13px;height:32px;min-height:32px}
-  .skin-photo .krow.five .ck button{height:38px;min-height:38px}.skin-photo .krow.five .ck.num button{font-size:19px}
-  .skin-photo .ck .cl{right:-11px;bottom:8px;font-size:9px}.skin-photo .krow.five .ck .cl{right:-12px;bottom:11px}
-  .skin-photo .ck .cb{font-size:9px;bottom:-15px}}
+@media(max-width:560px){body:not(.app) .calcBody.skin-photo{padding:16px 22px 22px 12px;border-radius:26px 26px 34px 34px}body:not(.app) .skin-photo .screen{padding:20px 8px 10px}
+  body:not(.app) .skin-photo .krow{gap:3px 13px}body:not(.app) .skin-photo .krow.five{gap:3px 16px}body:not(.app) .skin-photo .krow.soft{margin:16px 0 8px;gap:0 10px}
+  body:not(.app) .skin-photo .cs{height:14px;font-size:9px;letter-spacing:0}body:not(.app) .skin-photo .ck button{font-size:13px;height:32px;min-height:32px}
+  body:not(.app) .skin-photo .krow.five .ck button{height:38px;min-height:38px}body:not(.app) .skin-photo .krow.five .ck.num button{font-size:19px}
+  body:not(.app) .skin-photo .ck .cl{right:-11px;bottom:8px;font-size:9px}body:not(.app) .skin-photo .krow.five .ck .cl{right:-12px;bottom:11px}
+  body:not(.app) .skin-photo .ck .cb{font-size:9px;bottom:-15px}}
 
 /* Night LED: the Photo Realistic case and layout (the calculator body has both classes), recoloured: a near-black
    case, a red LED display, keys whose labels glow red and shifted labels glowing amber-red. With shift on, the

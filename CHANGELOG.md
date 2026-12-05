@@ -3,6 +3,18 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.7.2] - 2026-12-05
+
+### Fixed
+- Stand-alone calculator on phones: the shifted labels and the letters beside the keys were shrunk twice (by the
+  encoder page's small-screen rules and by the scaling to the screen). Those rules now apply only to the encoder page,
+  and the labels are a little larger in the stand-alone calculator.
+- The loading progress no longer shows a wrong total ("4.4 of 3.1 MB") when the website sends the calculator compressed.
+
+### Added
+- Screen measurements at the end of the menu's About section, to help fit the calculator on screens that report
+  their size unusually.
+
 ## [4.7.1] - 2026-12-05
 
 ### Changed
