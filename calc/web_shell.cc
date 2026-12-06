@@ -46,8 +46,8 @@ const char *shell_platform() { return "1.5.4 Web"; }
 void shell_blitter(const char *bits, int bpl, int x, int y, int w, int h) { js_blitter(bits, bpl, x, y, w, h); }
 void shell_beeper(int tone) { js_beeper(tone); }
 void shell_annunciators(int updn, int shf, int prt, int run, int g, int rad) { js_annunciators(updn, shf, prt, run, g, rad); }
-// DM42 mode: on a DM42, storing 2 or 3 in the variable GrMod switches the screen to 400 x 240
-// pixels for graphics, and 0 switches it back. Plus42 has no GrMod, so in DM42 mode the shell
+// DM42 mode: on a DM42, storing 3 in the variable GrMod switches the screen to 400 x 240 pixels
+// for graphics (2: 200 x 120), and 0 switches it back (1 means 0, as in the DM42 manual). Plus42 has no GrMod, so in DM42 mode the shell
 // watches it: the core calls shell_wants_cpu() after every program line, and when GrMod has
 // changed the shell hands control back to the page at once, which switches the display before
 // the next line runs. (Nothing in the Plus42 core is changed.)
@@ -140,6 +140,14 @@ EXPORT(p42_dm42_mode) int p42_dm42_mode(int on) {
     }
     grmod_last = read_grmod();
     return grmod_last;
+}
+// Set GrMod (DM42 mode): 0 gives the normal display back, e.g. at start or after a graphics program
+// was stopped with EXIT before it could reset it. The page calls this only while no program runs.
+EXPORT(p42_grmod_set) int p42_grmod_set(int value) {
+    vartype *v = new_real(value);
+    if (v != NULL) store_var("GrMod", 5, v);
+    grmod_changed();
+    return read_grmod();
 }
 // Check GrMod after a key (calls js_grmod if it changed).
 EXPORT(p42_grmod_check) void p42_grmod_check() { grmod_changed(); }

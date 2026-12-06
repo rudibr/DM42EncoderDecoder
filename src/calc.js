@@ -175,10 +175,11 @@
 
   // ---- display size ----
   // DM42 mode (Plus42 mode off): the screen works like a DM42's. The DM42 firmware switches to 400 x 240
-  // pixels while the variable GrMod is 2 or 3 (200 x 120 for 1) and back to the normal display for 0;
+  // pixels while the variable GrMod is 3 (200 x 120 for 2) and back to the normal display for 0 (1 counts as 0,
+  // as in the DM42 manual);
   // the shell creates GrMod and reports every change. Plus42 mode: plain Plus42, any display size.
   const plus42 = () => checked('p42');
-  const GRMOD = { 1: { rows: 15, cols: 33 }, 2: { rows: 30, cols: 67 }, 3: { rows: 30, cols: 67 } };
+  const GRMOD = { 2: { rows: 15, cols: 33 }, 3: { rows: 30, cols: 67 } };
   let grmodValue = 0;
   const graphics = () => !plus42() && GRMOD[grmodValue];
   function wantedSize() {
@@ -193,11 +194,12 @@
     const on = plus42();
     if ($('dsCustom')) $('dsCustom').hidden = !on || sizeKey !== 'custom';
     if ($('dsSizeRow')) $('dsSizeRow').hidden = !on;
+    if ($('calcNormal')) $('calcNormal').hidden = on;
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
     $('dsNote').textContent = on ? 'Plus42 mode: plain Plus42. Any size can be chosen, and programs can change it with SETDS.'
-      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 1 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
-      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
+      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 2 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
+      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 3 (200 × 120 for 2). Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
   }
   function applySize() {
     syncSizeUi();
@@ -308,6 +310,8 @@
         window.dm42calc = calc; // for testing from the console
         $('calcBody').classList.add('ready'); if ($('calcStart')) $('calcStart').hidden = true;
         applyMode();
+        // a graphics program stopped with EXIT leaves GrMod set; the calculator starts with the normal display
+        if (!plus42() && grmodValue > 0) normalDisplay(true);
         if (WHERE !== 'app') say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
         else if (!store.get('dm42appTip')) { store.set('dm42appTip', 1); say('Calculator ready. Tap MENU above the display for skins, programs and more.'); }
       } catch (e) {
@@ -318,6 +322,13 @@
     return starting;
   }
   on('calcStart', 'click', () => start());
+  // DM42 mode: GrMod 0, the normal display (a running program keeps its graphics)
+  function normalDisplay(quiet) {
+    if (!calc || plus42()) return;
+    if (calc.setGrMod(0) < 0) { if (!quiet) say('A program is running: stop it first (R/S or EXIT), then try again.'); return; }
+    if (!quiet) say('Normal display: GrMod is 0.');
+  }
+  on('calcNormal', 'click', async () => { await start(); normalDisplay(false); });
   // "in use in another window" cover, with a button to take the calculator back
   $('calcBody').insertAdjacentHTML('beforeend', '<div class="calcPaused" id="calcPaused"><p></p><button type="button" class="pri" id="calcTake">Use it here</button></div>');
   on('calcTake', 'click', () => { openedWindow = null; resume(); });

@@ -30,7 +30,7 @@
       <li><b>To read a program</b>, press <b>Load .raw</b> (or Open file…) or paste hex in the right pane and press <b>← Decode</b>. <b>Load .txt</b> opens a listing and encodes it.</li>
       <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
-      <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
+      <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 3 (200 × 120 for 2). <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
       <li><b>Open in own window / as app</b>: the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window. See the <a href="https://github.com/rudibr/DM42EncoderDecoder/blob/main/docs/calculator.md" target="_blank" rel="noopener">user guide</a>.</li>
       <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys; Night LED, a red LED display with keys glowing red and amber-red; or the flat Classic look.</li>
@@ -107,6 +107,7 @@
         <label>Columns<input type="number" id="dsCols" min="22" max="133"></label>
       </div>
       <p id="dsNote" class="dnote"></p>
+      <div class="row" style="margin-top:8px"><button type="button" id="calcNormal" title="Store 0 in GrMod: back from DM42 graphics mode to the normal display">Normal display (GrMod 0)</button></div>
       <div class="drow"><label>Skin<select id="calcSkin"><option value="photo">Photo Realistic (default)</option><option value="led">Night LED</option><option value="classic">Classic</option></select></label></div>
       <label class="chk"><input type="checkbox" id="pcKeys" checked> Use PC keyboard (click the calculator first)</label>
     </div>

@@ -52,8 +52,8 @@ The menu's *Install as an app* section shows the right instructions for your bro
 ## The calculator
 
 - **DM42 mode** (the default): the display works like a DM42's. It shows the normal large-font display, switches to
-  400 × 240-pixel graphics while a program sets the variable `GrMod` to 2 or 3 (200 × 120 for 1), and back when the
-  program stores 0. DM42 graphics programs, such as games and plots, run as they are.
+  400 × 240-pixel graphics while a program sets the variable `GrMod` to 3 (200 × 120 for 2), and back when the
+  program stores 0 (1 counts as 0, as in the DM42 manual). The calculator always starts with the normal display. DM42 graphics programs, such as games and plots, run as they are.
 - **Plus42 mode** (MENU → Display): plain Plus42, with any display size; programs can change it with `SETDS`.
 - **Softkeys:** the six blank keys under the display work the menu shown at the bottom of the display.
   You can also tap the menu labels on the display itself.
@@ -64,7 +64,7 @@ The menu's *Install as an app* section shows the right instructions for your bro
 
 ## The menu
 
-Tap **MENU**, the strip at the top of the calculator, above the display. The current choices are named in yellow
+Tap **MENU**, the strip at the top of the calculator, or anywhere above the display (the case's edge, the top of the screen). The current choices are named in yellow
 in the headings and marked with a check.
 
 | Section | What it does |
@@ -73,7 +73,7 @@ in the headings and marked with a check.
 | **Layout** | **Portrait** (default), **Landscape** (display and softkeys on the left, keyboard on the right) or **Auto** (whichever shows the calculator larger in the window; it changes when you turn the phone). |
 | **Size** | **Fill screen** (default on phones and tablets): the calculator uses the whole screen; the keys and the gaps between rows grow taller, the display keeps the DM42 shape. **Keep proportions** (default on computers): exactly as drawn, scaled to fit. |
 | **Load a program** | **Load .txt listing** or **Load .raw file**; see [Loading programs](#loading-programs). |
-| **Display** | **Plus42 mode** on or off; in Plus42 mode, the display size (DM42 large, medium or small font, the HP-42S's 2 lines, or any rows × columns). |
+| **Display** | **Plus42 mode** on or off; in Plus42 mode, the display size (DM42 large, medium or small font, the HP-42S's 2 lines, or any rows × columns). In DM42 mode, **Normal display (GrMod 0)** leaves graphics mode. |
 | **Calculator** | **Copy X** (or the ALPHA register) to the clipboard, **Paste** into X, **Reset calculator** (clears memory; tap twice), **Use the PC keyboard**. |
 | **Install as an app** | An **Install app** button where the browser offers one, otherwise how to install on your device. |
 | **About** | Version, credits and a link to the encoder/decoder. |
@@ -143,7 +143,7 @@ In ALPHA mode, letters and other characters you type go straight into the ALPHA 
 | *The calculator is in use in another window* | Another tab or window runs it. Tap **Use it here**, or close the other one. |
 | The app still shows an old version | Close it and open it again; the new version was fetched in the background. |
 | A program that uses `GrMod` stops with *Nonexistent* | Plus42 mode is on, and Plus42 has no `GrMod`: turn it off (MENU → Display). |
-| The display stays in graphics after a program | The program stopped without storing 0 in `GrMod` (for example EXIT during GETKEY). Store 0 in `GrMod`, or run the program again and quit it its own way. |
+| The display stays in graphics, with a tiny font, after a program | The program was stopped before it could store 0 in `GrMod` (EXIT while it waits for a key stops a program at once, as on the HP-42S). Use **MENU → Display → Normal display**, or 0 STO and the **GrMod** softkey. The calculator also starts with the normal display next time. |
 | Keys type nothing on the PC keyboard | Click the calculator first; check *Use the PC keyboard* in the menu. |
 | Nothing happens on the first start offline | The first start needs the internet, to download the calculator. |
 

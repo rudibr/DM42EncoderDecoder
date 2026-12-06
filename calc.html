@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!--
-  DM42EncoderDecoder 4.7.2
+  DM42EncoderDecoder 4.7.3
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -445,7 +445,7 @@ body.wide .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform
 <div id="calcStatus" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="menu" aria-labelledby="menuTitle">
-  <div class="mh"><h2 id="menuTitle">DM42 Calculator</h2><span class="ver">v4.7.2</span><button type="button" class="x" id="menuClose" aria-label="Close menu">×</button></div>
+  <div class="mh"><h2 id="menuTitle">DM42 Calculator</h2><span class="ver">v4.7.3</span><button type="button" class="x" id="menuClose" aria-label="Close menu">×</button></div>
   <section>
     <h3>Skin: <span id="skinName" class="cur"></span></h3>
     <div class="skins" role="radiogroup" aria-label="Skin">
@@ -483,6 +483,7 @@ body.wide .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform
       <span id="dsCustom" class="drow" style="margin:0" hidden><label>Rows<input type="number" id="dsRows" min="2" max="60"></label><label>Columns<input type="number" id="dsCols" min="22" max="133"></label></span>
     </div>
     <p id="dsNote"></p>
+      <div class="row" style="margin-top:8px"><button type="button" id="calcNormal" title="Store 0 in GrMod: back from DM42 graphics mode to the normal display">Normal display (GrMod 0)</button></div>
   </section>
   <section>
     <h3>Calculator</h3>
@@ -1260,6 +1261,8 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
       // DM42 mode: follow the GrMod variable (created if missing); onGrMod(value) is called whenever it changes.
       // Returns GrMod's value now (-1: none).
       dm42Mode: on => { dm42 = !!on; return X.p42_dm42_mode(on ? 1 : 0); },
+      // set GrMod (not while a program runs); the display follows through onGrMod
+      setGrMod: v => { if (X.p42_running()) return -1; const r = X.p42_grmod_set(v); flush(); scheduleSave(); return r; },
     };
   }
   root.createPlus42 = createPlus42;
@@ -1444,10 +1447,11 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
 
   // ---- display size ----
   // DM42 mode (Plus42 mode off): the screen works like a DM42's. The DM42 firmware switches to 400 x 240
-  // pixels while the variable GrMod is 2 or 3 (200 x 120 for 1) and back to the normal display for 0;
+  // pixels while the variable GrMod is 3 (200 x 120 for 2) and back to the normal display for 0 (1 counts as 0,
+  // as in the DM42 manual);
   // the shell creates GrMod and reports every change. Plus42 mode: plain Plus42, any display size.
   const plus42 = () => checked('p42');
-  const GRMOD = { 1: { rows: 15, cols: 33 }, 2: { rows: 30, cols: 67 }, 3: { rows: 30, cols: 67 } };
+  const GRMOD = { 2: { rows: 15, cols: 33 }, 3: { rows: 30, cols: 67 } };
   let grmodValue = 0;
   const graphics = () => !plus42() && GRMOD[grmodValue];
   function wantedSize() {
@@ -1462,11 +1466,12 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
     const on = plus42();
     if ($('dsCustom')) $('dsCustom').hidden = !on || sizeKey !== 'custom';
     if ($('dsSizeRow')) $('dsSizeRow').hidden = !on;
+    if ($('calcNormal')) $('calcNormal').hidden = on;
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
     $('dsNote').textContent = on ? 'Plus42 mode: plain Plus42. Any size can be chosen, and programs can change it with SETDS.'
-      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 1 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
-      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
+      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 2 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
+      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 3 (200 × 120 for 2). Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
   }
   function applySize() {
     syncSizeUi();
@@ -1577,6 +1582,8 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
         window.dm42calc = calc; // for testing from the console
         $('calcBody').classList.add('ready'); if ($('calcStart')) $('calcStart').hidden = true;
         applyMode();
+        // a graphics program stopped with EXIT leaves GrMod set; the calculator starts with the normal display
+        if (!plus42() && grmodValue > 0) normalDisplay(true);
         if (WHERE !== 'app') say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
         else if (!store.get('dm42appTip')) { store.set('dm42appTip', 1); say('Calculator ready. Tap MENU above the display for skins, programs and more.'); }
       } catch (e) {
@@ -1587,6 +1594,13 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
     return starting;
   }
   on('calcStart', 'click', () => start());
+  // DM42 mode: GrMod 0, the normal display (a running program keeps its graphics)
+  function normalDisplay(quiet) {
+    if (!calc || plus42()) return;
+    if (calc.setGrMod(0) < 0) { if (!quiet) say('A program is running: stop it first (R/S or EXIT), then try again.'); return; }
+    if (!quiet) say('Normal display: GrMod is 0.');
+  }
+  on('calcNormal', 'click', async () => { await start(); normalDisplay(false); });
   // "in use in another window" cover, with a button to take the calculator back
   $('calcBody').insertAdjacentHTML('beforeend', '<div class="calcPaused" id="calcPaused"><p></p><button type="button" class="pri" id="calcTake">Use it here</button></div>');
   on('calcTake', 'click', () => { openedWindow = null; resume(); });
@@ -1669,11 +1683,26 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
   let fitMode = FITS[store.get('dm42calcFit')] ? store.get('dm42calcFit') : touch ? 'fill' : 'keep';
   let m = 10;
   const zoomFor = (land, W, H) => { body.classList.toggle('land', land); return Math.min((W - 2 * m) / body.offsetWidth, (H - 2 * m) / body.offsetHeight); };
+  // The area for the calculator: the window minus the safe areas (notch, home bar). An app on the iPhone's Home
+  // Screen can report a window shorter than the screen by the status bar's height, leaving a strip unused at the
+  // bottom; there the real screen size is used instead.
+  const probe = document.createElement('div'); probe.className = 'safeprobe'; document.body.appendChild(probe);
+  const px = v => Math.round(parseFloat(v) || 0);
+  function area() {
+    const st = $('stage'); st.style.height = ''; st.style.bottom = '';
+    let W = st.clientWidth, H = st.clientHeight;
+    if (navigator.standalone === true) {
+      const ps = getComputedStyle(probe), top = px(ps.paddingTop), bottom = px(ps.paddingBottom);
+      const full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+      if (full > innerHeight + 8 && full - top - bottom > H) { H = full - top - bottom; st.style.bottom = 'auto'; st.style.height = H + 'px'; }
+    }
+    return [W, H];
+  }
   function fit() {
     if (fitting) return; fitting = true;
     body.classList.remove('fill'); body.style.height = '';
     m = fitMode === 'fill' ? 0 : 10;
-    const W = $('stage').clientWidth, H = $('stage').clientHeight;
+    const [W, H] = area();
     let land = layout === 'landscape';
     if (layout === 'auto') land = zoomFor(true, W, H) > zoomFor(false, W, H);
     let z = Math.max(0.2, zoomFor(land, W, H));
@@ -1712,19 +1741,29 @@ UVAL 00 a6 f3 N|XAXIS 57 f2 62 NM|XMAX 00 a7 1f N|XMIN 00 a7 1e N|YAXIS 70 f2 63
 
   // ---- the menu, from the strip above the display ----
   const menu = $('menu');
+  let openedAt = 0;
+  const openMenu = () => { diag(); openedAt = performance.now(); menu.showModal(); };
   // screen measurements, shown in About: window, screen, the area used, safe areas (notch, home bar), scale
-  const probe = document.createElement('div'); probe.className = 'safeprobe'; document.body.appendChild(probe);
   function diag() {
-    const ps = getComputedStyle(probe), px = v => Math.round(parseFloat(v) || 0), vv = window.visualViewport;
+    const ps = getComputedStyle(probe), vv = window.visualViewport;
     $('diag').textContent = `Screen info: window ${innerWidth}×${innerHeight}` + (vv ? ` (visible ${Math.round(vv.width)}×${Math.round(vv.height)})` : '') +
       ` · screen ${screen.width}×${screen.height} · used ${$('stage').clientWidth}×${$('stage').clientHeight}` +
       ` · safe areas ${px(ps.paddingTop)}/${px(ps.paddingRight)}/${px(ps.paddingBottom)}/${px(ps.paddingLeft)}` +
       ` · ${fitMode}, scale ${(parseFloat(($('fit').style.transform.match(/scale\(([\d.]+)\)/) || [])[1]) || 1).toFixed(2)}` +
       (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? ' · app' : ' · browser');
   }
-  $('menuBtn').addEventListener('click', () => { diag(); menu.showModal(); });
+  $('menuBtn').addEventListener('click', openMenu);
+  // a tap anywhere above the display opens the menu too (the strip, the case's edge, the top of the screen),
+  // except on keys and other controls
+  // (pointer events, as iPhone Safari sends no click for a tap on an area that is not clickable)
+  let downAbove = false;
+  const aboveDisplay = ev => !menu.open && !ev.target.closest('button, a, input, select, label, dialog, .calcPaused') &&
+    ev.clientY < $('lcd').getBoundingClientRect().top;
+  addEventListener('pointerdown', ev => { downAbove = aboveDisplay(ev); });
+  addEventListener('pointerup', ev => { if (downAbove && aboveDisplay(ev)) { downAbove = false; openMenu(); } });
   $('menuClose').addEventListener('click', () => menu.close());
-  menu.addEventListener('click', ev => { if (ev.target === menu) menu.close(); }); // the backdrop
+  // the backdrop closes it (but not the click of the very tap that opened it)
+  menu.addEventListener('click', ev => { if (ev.target === menu && performance.now() - openedAt > 450) menu.close(); });
   menu.addEventListener('close', () => body.focus({ preventScroll: true }));
   document.querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => C.setSkin(b.dataset.skin)));
 

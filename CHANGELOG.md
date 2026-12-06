@@ -3,6 +3,24 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.7.3] - 2026-12-06
+
+### Fixed
+- **DM42 graphics mode left on:** a graphics program stopped with EXIT while it waits for a key (GETKEY) stops at once,
+  before it can store 0 in `GrMod`, which left the display in 400 × 240 mode with a tiny font, also after a restart.
+  The calculator now starts with the normal display (in DM42 mode, when no program runs), and **Normal display
+  (GrMod 0)** under Display does it at any time.
+- **`GrMod` values as in the DM42 manual:** 3 is 400 × 240, 2 is 200 × 120, and 1 counts as 0 (before: 2 and 3 were
+  400 × 240 and 1 was 200 × 120).
+- **iPhone app not filling the screen:** an app on the Home Screen can report a window shorter than the screen by the
+  status bar's height; the calculator now uses the real screen height there.
+
+### Changed
+- Stand-alone calculator: a tap anywhere above the display opens the menu (the strip, the case's edge, the top of the
+  screen), not only the MENU strip.
+- The browser shell has a new function, `p42_grmod_set`, to set `GrMod` (`plus42.wasm` rebuilt; the Plus42 core is
+  unchanged).
+
 ## [4.7.2] - 2026-12-05
 
 ### Fixed
