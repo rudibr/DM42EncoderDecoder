@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.8.0
+  DM42EncoderDecoder 4.8.1
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -345,13 +345,13 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 </head>
 <body data-calc-where="page">
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.8.0</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.8.1</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.8.0</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.8.1</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -365,7 +365,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
       <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 3 (200 × 120 for 2). <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
-      <li><b>Open in own window / as app</b>: the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window. See the <a href="https://github.com/rudibr/DM42EncoderDecoder/blob/main/docs/calculator.md" target="_blank" rel="noopener">user guide</a>.</li>
+      <li><b>Open Web42 (own window / app)</b>: <b>Web42</b> is the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window. See the <a href="https://github.com/rudibr/DM42EncoderDecoder/blob/main/docs/calculator.md" target="_blank" rel="noopener">user guide</a>.</li>
       <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys; Night LED, a red LED display with keys glowing red and amber-red; or the flat Classic look.</li>
     </ol>
 
@@ -388,7 +388,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.8.0. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.8.1. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>
@@ -420,7 +420,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 </main>
 <div id="split" class="split" role="separator" aria-orientation="horizontal" tabindex="0" aria-controls="src hex" aria-label="Drag to make the listing and hex boxes taller or shorter (arrow keys work too; double-click resets)" title="Drag to resize · double-click to reset"><span></span></div>
 <div id="status" role="status" aria-live="polite"><span class="ok">Ready.</span></div>
-<div class="calcbar"><button type="button" id="calcToggle" aria-expanded="false" aria-controls="calcSec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Show Plus42 Calculator</span></button><a href="calc.html" id="calcDetach" class="btn detach" title="Open the calculator in its own window (link: calc.html). It can be installed as an app from there."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span>Open in own window / as app</span></a></div>
+<div class="calcbar"><button type="button" id="calcToggle" aria-expanded="false" aria-controls="calcSec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="0.8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>Show Plus42 Calculator</span></button><a href="calc.html" id="calcDetach" class="btn detach" title="Open Web42, the calculator in its own window (link: calc.html). It can be installed as an app from there."><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span>Open Web42 (own window / app)</span></a></div>
 <section class="calc" id="calcSec" aria-labelledby="calcTitle" hidden>
   <div class="calcBody skin-photo" id="calcBody" tabindex="0" aria-label="Calculator. With PC keyboard on, type here.">
     <div class="screen"><button type="button" class="menuhit" id="menuBtn" aria-label="Menu" aria-haspopup="dialog"><span aria-hidden="true">MENU</span></button><div class="annun" aria-hidden="true"><span id="an_updn">▲▼</span><span id="an_shf">⇧</span><span id="an_prt">PRT</span><span id="an_run">RUN</span><span id="an_rad">RAD</span></div>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <!--{{HEADER_COMMENT}}-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DM42 Calculator · Plus42</title>
-<meta name="description" content="Plus42 by Thomas Okken, running in the browser with a DM42-size display. Installable, works offline.">
+<title>Web42 · Plus42 in the browser</title>
+<meta name="description" content="Web42: Plus42 by Thomas Okken, running in the browser with a DM42-size display. Installable, works offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141416">
 <link rel="icon" href="icons/icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DM42 Calc">
+<meta name="apple-mobile-web-app-title" content="Web42">
 <style>
 /*{{FONTS}}*/
 /*{{STYLE}}*/
@@ -27,7 +27,7 @@
 <div id="calcStatus" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="menu" aria-labelledby="menuTitle">
-  <div class="mh"><h2 id="menuTitle">DM42 Calculator</h2><span class="ver">v{{VERSION}}</span><button type="button" class="x" id="menuClose" aria-label="Close menu">×</button></div>
+  <div class="mh"><h2 id="menuTitle">Web42</h2><span class="ver">v{{VERSION}}</span><button type="button" class="x" id="menuClose" aria-label="Close menu">×</button></div>
   <section>
     <h3>Skin: <span id="skinName" class="cur"></span></h3>
     <div class="skins" role="radiogroup" aria-label="Skin">
@@ -84,7 +84,7 @@
   </section>
   <section>
     <h3>About</h3>
-    <p>The calculator is <a href="https://thomasokken.com/plus42/" target="_blank" rel="noopener">Plus42</a> © 2004–2026 Thomas Okken, GNU GPL v2, compiled for the browser unchanged, here with a DM42-size display (DM42 mode: <code>GrMod</code> graphics).
+    <p><b>Web42</b> is <a href="https://thomasokken.com/plus42/" target="_blank" rel="noopener">Plus42</a> © 2004–2026 Thomas Okken, GNU GPL v2, compiled for the browser unchanged, here with a DM42-size display (DM42 mode: <code>GrMod</code> graphics).
       Part of <a href="./">DM42EncoderDecoder</a> by Rudi Bjørn Rasmussen (<a href="https://github.com/rudibr/DM42EncoderDecoder" target="_blank" rel="noopener">source</a>). Memory and programs are kept in this browser and shared with the encoder/decoder page.</p>
     <p class="diag" id="diag"></p>
     <div class="row" style="margin-top:10px"><a class="btn" href="https://github.com/rudibr/DM42EncoderDecoder/blob/main/docs/calculator.md" target="_blank" rel="noopener">User guide</a><a class="btn" href="./">Open the encoder/decoder</a></div>
