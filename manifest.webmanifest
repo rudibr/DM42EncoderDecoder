@@ -1,7 +1,7 @@
 {
-  "name": "DM42 Calculator (Plus42)",
-  "short_name": "DM42 Calc",
-  "description": "Plus42 by Thomas Okken in the browser, with a DM42-size display and DM42 graphics mode. Works offline.",
+  "name": "Web42 · Plus42 in the browser",
+  "short_name": "Web42",
+  "description": "Web42: Plus42 by Thomas Okken in the browser, with a DM42-size display and DM42 graphics mode. Works offline.",
   "id": "calc.html",
   "start_url": "calc.html",
   "scope": "./",

@@ -3,6 +3,14 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.8.1] - 2026-12-06
+
+### Changed
+- The stand-alone calculator and app is named **Web42**: the app's name and Home Screen label, the page title, the
+  menu heading, the button on the encoder/decoder page (**Open Web42 (own window / app)**), the README and the user
+  guide. Before, the app was called "DM42 Calc"; the new name avoids suggesting an official SwissMicros app. The link
+  stays `calc.html`.
+
 ## [4.8.0] - 2026-12-06
 
 ### Added

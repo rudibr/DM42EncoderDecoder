@@ -1,8 +1,8 @@
-# The stand-alone calculator
+# Web42: the stand-alone calculator
 
 **Open it:** <https://rudibr.github.io/DM42EncoderDecoder/calc.html>
 
-A calculator on its own page, and an app you can install: the real [Plus42](https://thomasokken.com/plus42/)
+**Web42** is a calculator on its own page, and an app you can install: the real [Plus42](https://thomasokken.com/plus42/)
 by Thomas Okken, compiled for the browser unchanged, with the DM42's 400 × 240 display and its graphics mode.
 It is part of [DM42EncoderDecoder](../README.md) and shares its calculator with the encoder/decoder page.
 
@@ -28,7 +28,7 @@ It is part of [DM42EncoderDecoder](../README.md) and shares its calculator with 
 ## Opening it
 
 - **Direct link:** <https://rudibr.github.io/DM42EncoderDecoder/calc.html>. Bookmark it, or share it.
-- **From the encoder/decoder page:** **Open in own window / as app**, next to *Show Plus42 Calculator*,
+- **From the encoder/decoder page:** **Open Web42 (own window / app)**, next to *Show Plus42 Calculator*,
   opens it in a window of its own.
 
   <img src="img/calc-open-button.jpg" width="460" alt="The two buttons on the encoder/decoder page">
@@ -94,10 +94,10 @@ Then press **XEQ** and pick the program from the menu on the display.
 
 ## Together with the encoder/decoder page
 
-The encoder/decoder page and the stand-alone calculator are built from the same code and share one memory in the
+The encoder/decoder page and Web42 are built from the same code and share one memory in the
 browser: programs, stack, variables and settings. Only one of them runs the calculator at a time:
 
-- Opening the stand-alone calculator **takes the calculator over**, including the stack. The encoder/decoder page then
+- Opening Web42 **takes the calculator over**, including the stack. The encoder/decoder page then
   shows *The calculator is open in its own window*, with **Use it here** to take it back.
 
   <img src="img/calc-in-use.jpg" width="640" alt="The encoder/decoder page while the calculator runs in its own window">
