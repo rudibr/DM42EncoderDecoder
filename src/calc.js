@@ -138,9 +138,9 @@
   }
   // Night LED: every lit pixel is a round LED dot, drawn once sharp and once blurred underneath as its glow.
   // At small pixel sizes (DM42 graphics) the dots become squares and the glow is kept low, so detail stays sharp.
-  function paintLed(g, dpr, bits, w, h) {
+  function paintLed(g, dpr, bits, w, h, cx = ctx, cv = lcd) {
     ledCanvas = ledCanvas || document.createElement('canvas');
-    if (ledCanvas.width !== lcd.width || ledCanvas.height !== lcd.height) { ledCanvas.width = lcd.width; ledCanvas.height = lcd.height; }
+    if (ledCanvas.width !== cv.width || ledCanvas.height !== cv.height) { ledCanvas.width = cv.width; ledCanvas.height = cv.height; }
     const o = ledCanvas.getContext('2d'), s = g.s, round = s >= 2, r = s * 0.42;
     o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, ledCanvas.width, ledCanvas.height); o.setTransform(dpr, 0, 0, dpr, 0, 0);
     o.fillStyle = LCD_INK; o.beginPath();
@@ -149,11 +149,32 @@
       if (round) { o.moveTo(px + s / 2 + r, py + s / 2); o.arc(px + s / 2, py + s / 2, r, 0, 2 * Math.PI); } else o.rect(px, py, s, s);
     }
     o.fill();
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = round ? 0.85 : 0.5; ctx.filter = `blur(${Math.round((round ? s * 1.2 : 1) * dpr)}px)`;
-    ctx.drawImage(ledCanvas, 0, 0);
-    ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.drawImage(ledCanvas, 0, 0);
-    ctx.restore();
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalAlpha = round ? 0.85 : 0.5; cx.filter = `blur(${Math.round((round ? s * 1.2 : 1) * dpr)}px)`;
+    cx.drawImage(ledCanvas, 0, 0);
+    cx.filter = 'none'; cx.globalAlpha = 1; cx.drawImage(ledCanvas, 0, 0);
+    cx.restore();
+  }
+  // ---- a picture of the display (status line + display) in the skin's colours, for the clipboard ----
+  function displayImage(k = 2) {
+    const g = geom(), A = 20, cv = document.createElement('canvas');
+    cv.width = Math.round(g.cw * k); cv.height = Math.round((A + g.box) * k);
+    const c = cv.getContext('2d');
+    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = LCD_BG; c.fillRect(0, 0, g.cw, A + g.box);
+    // the status line: the annunciators that are on, as on the page
+    const on = [['▲▼', ann.updn], ['⇧', ann.shf], ['PRT', ann.prt], ['RUN', ann.run], [ann.g ? 'GRAD' : 'RAD', ann.g || ann.rad]];
+    c.font = '700 12px "JetBrains Mono", ui-monospace, monospace'; c.textBaseline = 'middle'; c.fillStyle = LCD_INK;
+    let x = 6; for (const [t, v] of on) { if (v) c.fillText(t, x, A / 2 + 1); x += c.measureText(t).width + 12; }
+    c.globalAlpha = 0.35; c.fillRect(0, A - 1, g.cw, 1); c.globalAlpha = 1;
+    if (frame) {
+      const { bits, w, h } = frame, sub = document.createElement('canvas');
+      sub.width = Math.round(g.cw * k); sub.height = Math.round(g.box * k);
+      const sc = sub.getContext('2d'); sc.setTransform(k, 0, 0, k, 0, 0); sc.fillStyle = LCD_BG; sc.fillRect(0, 0, g.cw, g.box);
+      if (ledSkin) paintLed(g, k, bits, w, h, sc, sub);
+      else { sc.fillStyle = LCD_INK; for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) if (bits[y * w + x2]) sc.fillRect(g.x + x2 * g.s, g.y + y * g.s, g.s, g.s); }
+      c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sub, 0, Math.round(A * k));
+    }
+    return new Promise(res => cv.toBlob(res, 'image/png'));
   }
   let pending = false;
   const onDisplay = (bits, w, h) => { frame = { bits, w, h }; if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; paint(); }); } };
@@ -366,6 +387,21 @@
     const x = calc.copy();
     if (x === null) { say('A program is running or waiting for a key; copy X when it has finished.'); return; }
     try { await navigator.clipboard.writeText(x); say('Copied X (or the ALPHA register) to the clipboard.'); } catch { say(esc(x)); }
+  });
+  // Copy display image: a PNG on the clipboard; where the browser cannot do that, a PNG file is saved instead
+  on('calcShot', 'click', async () => {
+    if (!calc || !frame) { say('Start the calculator first.'); return; }
+    const blob = displayImage(); // a promise: Safari wants the clipboard item made at once, inside the tap
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem !== 'function') throw new Error('no image clipboard');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      say('Copied an image of the display to the clipboard. Paste it into a post, a message or a document.');
+    } catch {
+      const b = await blob, a = document.createElement('a'), t = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+      a.href = URL.createObjectURL(b); a.download = `display-${t}.png`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      say(`This browser cannot put an image on the clipboard, so it was saved as <b>${a.download}</b>.`);
+    }
   });
   on('calcPaste', 'click', async () => {
     await start(); if (!calc) return;

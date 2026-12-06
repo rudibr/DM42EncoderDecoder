@@ -92,7 +92,7 @@ The full user guide, with screenshots: **[docs/calculator.md](docs/calculator.md
   softkeys on the left, keyboard on the right) or Auto (whichever shows the calculator larger). **Size: Fill screen**
   (the default on phones) uses the whole screen, with taller keys; **Keep proportions** shows it exactly as drawn.
 - **MENU**, the strip above the display, opens the menu: skin (with previews) and layout, **Load .txt** / **Load .raw**,
-  DM42 / Plus42 mode and display size, Copy X / Paste, PC keyboard, Reset. Files can also be dropped on the window.
+  DM42 / Plus42 mode and display size, Copy X / Copy display image / Paste, PC keyboard, Reset. Files can also be dropped on the window.
 - **Install as an app:** in Chrome or Edge use *Install app* in the menu (or the browser's install button); on the
   iPhone or iPad open the page in Safari and choose **Share → Add to Home Screen**; in Safari on a Mac,
   **File → Add to Dock**. The app has its own icon and window, and works offline.

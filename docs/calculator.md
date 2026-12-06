@@ -74,7 +74,7 @@ in the headings and marked with a check.
 | **Size** | **Fill screen** (default on phones and tablets): the calculator uses the whole screen; the keys and the gaps between rows grow taller, the display keeps the DM42 shape. **Keep proportions** (default on computers): exactly as drawn, scaled to fit. |
 | **Load a program** | **Load .txt listing** or **Load .raw file**; see [Loading programs](#loading-programs). |
 | **Display** | **Plus42 mode** on or off; in Plus42 mode, the display size (DM42 large, medium or small font, the HP-42S's 2 lines, or any rows × columns). In DM42 mode, **Normal display (GrMod 0)** leaves graphics mode. |
-| **Calculator** | **Copy X** (or the ALPHA register) to the clipboard, **Paste** into X, **Reset calculator** (clears memory; tap twice), **Use the PC keyboard**. |
+| **Calculator** | **Copy X** (or the ALPHA register) to the clipboard, **Copy display image** (a picture of the display with the status line, in the skin's colours, ready to paste into a post or message; saved as a PNG file where the browser cannot copy images), **Paste** into X, **Reset calculator** (clears memory; tap twice), **Use the PC keyboard**. |
 | **Install as an app** | An **Install app** button where the browser offers one, otherwise how to install on your device. |
 | **About** | Version, credits and a link to the encoder/decoder. |
 

@@ -3,6 +3,14 @@
 All notable changes to DM42EncoderDecoder. Version numbers follow [semantic versioning](https://semver.org/):
 a new patch number for fixes, a new minor number for new features, a new major number for changes that can break existing listings or files.
 
+## [4.8.0] - 2026-12-06
+
+### Added
+- **Copy display image** (stand-alone calculator's menu, and next to Copy X on the encoder/decoder page): copies a
+  picture of the display, with the status line, to the clipboard as a PNG, in the current skin's colours and at twice
+  the display's size (800 × 520 pixels for the DM42 display). Where the browser cannot put an image on the clipboard,
+  the picture is saved as a PNG file instead.
+
 ## [4.7.3] - 2026-12-06
 
 ### Fixed
