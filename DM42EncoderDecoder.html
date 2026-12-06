@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DM42 Program Codec</title>
 <!--
-  DM42EncoderDecoder 4.7.2
+  DM42EncoderDecoder 4.7.3
   https://github.com/rudibr/DM42EncoderDecoder
 
   Copyright (C) 2026 Rudi Bjørn Rasmussen
@@ -345,13 +345,13 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
 </head>
 <body data-calc-where="page">
 <header>
-  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.7.2</span></h1>
+  <h1>DM42 <b>⇄</b> RAW <span class="ver">v4.7.3</span></h1>
   <span class="sub">Encode and decode HP-42S / Free42 / DM42 programs. Everything runs in your browser.</span>
   <button id="themeBtn" aria-label="Switch to light mode">☀ Light</button>
   <button id="aboutBtn" aria-haspopup="dialog">ⓘ About &amp; Credits</button>
 </header>
 <dialog id="about" aria-labelledby="aboutTitle">
-  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.7.2</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
+  <div class="ah"><h2 id="aboutTitle">About &amp; Credits <span class="ver">v4.7.3</span></h2><button id="aboutClose" aria-label="Close">Close</button></div>
   <div class="ab">
     <p>DM42EncoderDecoder turns HP-42S / Free42 / DM42 program listings into <code>.raw</code> files the calculator can load, and <code>.raw</code> files back into listings. Everything runs in your browser; nothing is uploaded.</p>
 
@@ -363,7 +363,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
       <li><b>To read a program</b>, press <b>Load .raw</b> (or Open file…) or paste hex in the right pane and press <b>← Decode</b>. <b>Load .txt</b> opens a listing and encodes it.</li>
       <li>Comments start with <code>'</code>, <code>;</code> or <code>@</code>. <b>Hide comments</b> and <b>Hide line numbers</b> on each pane only change what is shown; Copy and Save .txt take what is shown.</li>
       <li><b>Drag the bar</b> under the two boxes to make them taller or shorter; double-click it to reset.</li>
-      <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 2 or 3. <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
+      <li><b>Show Plus42 Calculator</b> opens a real Plus42 under the boxes, working like a DM42: large-font display, and 400 × 240 graphics while a program sets <code>GrMod</code> to 3 (200 × 120 for 2). <b>Load program into calculator</b> puts your program in its memory; then press XEQ and pick it from the menu.</li>
       <li><b>Plus42 mode</b> is for Plus42 programs (equations, unit values, the Plus42 <code>↑</code>). It is off by default and turns on by itself when a decoded file needs it; the calculator is then plain Plus42, with any display size.</li>
       <li><b>Open in own window / as app</b>: the calculator on its own page (<code>calc.html</code>), filling its window, with a menu above the display (skins, load .txt / .raw, display, copy and paste). It can be installed as an app (on the iPhone: Share → Add to Home Screen) and then works offline. Both share the same memory; programs loaded here go to the open window. See the <a href="https://github.com/rudibr/DM42EncoderDecoder/blob/main/docs/calculator.md" target="_blank" rel="noopener">user guide</a>.</li>
       <li><b>Skin</b> (under Display): Photo Realistic, with the ALPHA letters beside the keys; Night LED, a red LED display with keys glowing red and amber-red; or the flat Classic look.</li>
@@ -388,7 +388,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
     <p>Created by <b>Rudi Bjørn Rasmussen</b> (<a href="https://github.com/rudibr">rudibr</a>), written with the help of Claude (Anthropic). Source code, tests, releases and issue tracker: <a href="https://github.com/rudibr/DM42EncoderDecoder">github.com/rudibr/DM42EncoderDecoder</a>.</p>
 
     <h3>Licence</h3>
-    <p>Version 4.7.2. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
+    <p>Version 4.7.3. Copyright © 2026 Rudi Bjørn Rasmussen. This program is free software: you may copy, change and share it under the terms of the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>. It comes with no warranty. Parts are adapted from Free42, © 2004–2026 Thomas Okken, also under GPLv2.</p>
     <p class="note">The embedded fonts Inter Tight and JetBrains Mono are © their authors and licensed under the SIL Open Font License 1.1. The page works offline and sends nothing over the network.</p>
   </div>
 </dialog>
@@ -447,6 +447,7 @@ body.resizing,body.resizing *{cursor:row-resize!important;user-select:none}
         <label>Columns<input type="number" id="dsCols" min="22" max="133"></label>
       </div>
       <p id="dsNote" class="dnote"></p>
+      <div class="row" style="margin-top:8px"><button type="button" id="calcNormal" title="Store 0 in GrMod: back from DM42 graphics mode to the normal display">Normal display (GrMod 0)</button></div>
       <div class="drow"><label>Skin<select id="calcSkin"><option value="photo">Photo Realistic (default)</option><option value="led">Night LED</option><option value="classic">Classic</option></select></label></div>
       <label class="chk"><input type="checkbox" id="pcKeys" checked> Use PC keyboard (click the calculator first)</label>
     </div>
@@ -1485,6 +1486,8 @@ setSrc(saved || SAMPLE); doEncode();
       // DM42 mode: follow the GrMod variable (created if missing); onGrMod(value) is called whenever it changes.
       // Returns GrMod's value now (-1: none).
       dm42Mode: on => { dm42 = !!on; return X.p42_dm42_mode(on ? 1 : 0); },
+      // set GrMod (not while a program runs); the display follows through onGrMod
+      setGrMod: v => { if (X.p42_running()) return -1; const r = X.p42_grmod_set(v); flush(); scheduleSave(); return r; },
     };
   }
   root.createPlus42 = createPlus42;
@@ -1669,10 +1672,11 @@ setSrc(saved || SAMPLE); doEncode();
 
   // ---- display size ----
   // DM42 mode (Plus42 mode off): the screen works like a DM42's. The DM42 firmware switches to 400 x 240
-  // pixels while the variable GrMod is 2 or 3 (200 x 120 for 1) and back to the normal display for 0;
+  // pixels while the variable GrMod is 3 (200 x 120 for 2) and back to the normal display for 0 (1 counts as 0,
+  // as in the DM42 manual);
   // the shell creates GrMod and reports every change. Plus42 mode: plain Plus42, any display size.
   const plus42 = () => checked('p42');
-  const GRMOD = { 1: { rows: 15, cols: 33 }, 2: { rows: 30, cols: 67 }, 3: { rows: 30, cols: 67 } };
+  const GRMOD = { 2: { rows: 15, cols: 33 }, 3: { rows: 30, cols: 67 } };
   let grmodValue = 0;
   const graphics = () => !plus42() && GRMOD[grmodValue];
   function wantedSize() {
@@ -1687,11 +1691,12 @@ setSrc(saved || SAMPLE); doEncode();
     const on = plus42();
     if ($('dsCustom')) $('dsCustom').hidden = !on || sizeKey !== 'custom';
     if ($('dsSizeRow')) $('dsSizeRow').hidden = !on;
+    if ($('calcNormal')) $('calcNormal').hidden = on;
     $('dsSize').disabled = !on; $('dsRows').disabled = $('dsCols').disabled = !on || sizeKey !== 'custom';
     $('dsSize').value = on ? sizeKey : 'dm42';
     $('dsNote').textContent = on ? 'Plus42 mode: plain Plus42. Any size can be chosen, and programs can change it with SETDS.'
-      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 1 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
-      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 2 or 3. Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
+      : graphics() ? `DM42 mode: GrMod is ${grmodValue}, so the screen is ${grmodValue === 2 ? '200 × 120' : '400 × 240'} pixels until a program stores 0 in GrMod.`
+      : 'DM42 mode: the screen works like a DM42\'s, switching to 400 × 240-pixel graphics while a program sets GrMod to 3 (200 × 120 for 2). Turn on Plus42 mode' + ($('p42') && $('p42').dataset.where ? ' ' + $('p42').dataset.where : '') + ' for plain Plus42 and other sizes.';
   }
   function applySize() {
     syncSizeUi();
@@ -1802,6 +1807,8 @@ setSrc(saved || SAMPLE); doEncode();
         window.dm42calc = calc; // for testing from the console
         $('calcBody').classList.add('ready'); if ($('calcStart')) $('calcStart').hidden = true;
         applyMode();
+        // a graphics program stopped with EXIT leaves GrMod set; the calculator starts with the normal display
+        if (!plus42() && grmodValue > 0) normalDisplay(true);
         if (WHERE !== 'app') say('Calculator ready. Press <b>Load program into calculator</b>, then XEQ and pick the program from the menu.');
         else if (!store.get('dm42appTip')) { store.set('dm42appTip', 1); say('Calculator ready. Tap MENU above the display for skins, programs and more.'); }
       } catch (e) {
@@ -1812,6 +1819,13 @@ setSrc(saved || SAMPLE); doEncode();
     return starting;
   }
   on('calcStart', 'click', () => start());
+  // DM42 mode: GrMod 0, the normal display (a running program keeps its graphics)
+  function normalDisplay(quiet) {
+    if (!calc || plus42()) return;
+    if (calc.setGrMod(0) < 0) { if (!quiet) say('A program is running: stop it first (R/S or EXIT), then try again.'); return; }
+    if (!quiet) say('Normal display: GrMod is 0.');
+  }
+  on('calcNormal', 'click', async () => { await start(); normalDisplay(false); });
   // "in use in another window" cover, with a button to take the calculator back
   $('calcBody').insertAdjacentHTML('beforeend', '<div class="calcPaused" id="calcPaused"><p></p><button type="button" class="pri" id="calcTake">Use it here</button></div>');
   on('calcTake', 'click', () => { openedWindow = null; resume(); });

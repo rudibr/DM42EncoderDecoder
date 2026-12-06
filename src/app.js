@@ -15,11 +15,26 @@
   let fitMode = FITS[store.get('dm42calcFit')] ? store.get('dm42calcFit') : touch ? 'fill' : 'keep';
   let m = 10;
   const zoomFor = (land, W, H) => { body.classList.toggle('land', land); return Math.min((W - 2 * m) / body.offsetWidth, (H - 2 * m) / body.offsetHeight); };
+  // The area for the calculator: the window minus the safe areas (notch, home bar). An app on the iPhone's Home
+  // Screen can report a window shorter than the screen by the status bar's height, leaving a strip unused at the
+  // bottom; there the real screen size is used instead.
+  const probe = document.createElement('div'); probe.className = 'safeprobe'; document.body.appendChild(probe);
+  const px = v => Math.round(parseFloat(v) || 0);
+  function area() {
+    const st = $('stage'); st.style.height = ''; st.style.bottom = '';
+    let W = st.clientWidth, H = st.clientHeight;
+    if (navigator.standalone === true) {
+      const ps = getComputedStyle(probe), top = px(ps.paddingTop), bottom = px(ps.paddingBottom);
+      const full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+      if (full > innerHeight + 8 && full - top - bottom > H) { H = full - top - bottom; st.style.bottom = 'auto'; st.style.height = H + 'px'; }
+    }
+    return [W, H];
+  }
   function fit() {
     if (fitting) return; fitting = true;
     body.classList.remove('fill'); body.style.height = '';
     m = fitMode === 'fill' ? 0 : 10;
-    const W = $('stage').clientWidth, H = $('stage').clientHeight;
+    const [W, H] = area();
     let land = layout === 'landscape';
     if (layout === 'auto') land = zoomFor(true, W, H) > zoomFor(false, W, H);
     let z = Math.max(0.2, zoomFor(land, W, H));
@@ -58,19 +73,29 @@
 
   // ---- the menu, from the strip above the display ----
   const menu = $('menu');
+  let openedAt = 0;
+  const openMenu = () => { diag(); openedAt = performance.now(); menu.showModal(); };
   // screen measurements, shown in About: window, screen, the area used, safe areas (notch, home bar), scale
-  const probe = document.createElement('div'); probe.className = 'safeprobe'; document.body.appendChild(probe);
   function diag() {
-    const ps = getComputedStyle(probe), px = v => Math.round(parseFloat(v) || 0), vv = window.visualViewport;
+    const ps = getComputedStyle(probe), vv = window.visualViewport;
     $('diag').textContent = `Screen info: window ${innerWidth}×${innerHeight}` + (vv ? ` (visible ${Math.round(vv.width)}×${Math.round(vv.height)})` : '') +
       ` · screen ${screen.width}×${screen.height} · used ${$('stage').clientWidth}×${$('stage').clientHeight}` +
       ` · safe areas ${px(ps.paddingTop)}/${px(ps.paddingRight)}/${px(ps.paddingBottom)}/${px(ps.paddingLeft)}` +
       ` · ${fitMode}, scale ${(parseFloat(($('fit').style.transform.match(/scale\(([\d.]+)\)/) || [])[1]) || 1).toFixed(2)}` +
       (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? ' · app' : ' · browser');
   }
-  $('menuBtn').addEventListener('click', () => { diag(); menu.showModal(); });
+  $('menuBtn').addEventListener('click', openMenu);
+  // a tap anywhere above the display opens the menu too (the strip, the case's edge, the top of the screen),
+  // except on keys and other controls
+  // (pointer events, as iPhone Safari sends no click for a tap on an area that is not clickable)
+  let downAbove = false;
+  const aboveDisplay = ev => !menu.open && !ev.target.closest('button, a, input, select, label, dialog, .calcPaused') &&
+    ev.clientY < $('lcd').getBoundingClientRect().top;
+  addEventListener('pointerdown', ev => { downAbove = aboveDisplay(ev); });
+  addEventListener('pointerup', ev => { if (downAbove && aboveDisplay(ev)) { downAbove = false; openMenu(); } });
   $('menuClose').addEventListener('click', () => menu.close());
-  menu.addEventListener('click', ev => { if (ev.target === menu) menu.close(); }); // the backdrop
+  // the backdrop closes it (but not the click of the very tap that opened it)
+  menu.addEventListener('click', ev => { if (ev.target === menu && performance.now() - openedAt > 450) menu.close(); });
   menu.addEventListener('close', () => body.focus({ preventScroll: true }));
   document.querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => C.setSkin(b.dataset.skin)));
 

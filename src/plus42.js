@@ -222,6 +222,8 @@
       // DM42 mode: follow the GrMod variable (created if missing); onGrMod(value) is called whenever it changes.
       // Returns GrMod's value now (-1: none).
       dm42Mode: on => { dm42 = !!on; return X.p42_dm42_mode(on ? 1 : 0); },
+      // set GrMod (not while a program runs); the display follows through onGrMod
+      setGrMod: v => { if (X.p42_running()) return -1; const r = X.p42_grmod_set(v); flush(); scheduleSave(); return r; },
     };
   }
   root.createPlus42 = createPlus42;
