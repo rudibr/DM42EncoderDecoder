@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line)}
   </div>
   <div>
     <div class="stack" id="stack" aria-label="The layers, from the page down to the browser">
-      <div class="layer lcd" data-l="ui"><h3>Page: <code style="background:none;padding:0">calc.js</code> <small>394 lines · JavaScript</small></h3><p>Keyboard, softkeys, the 400 × 240 canvas, display sizes and DM42 mode, skins, Load program, one calculator across windows. Shared by both pages; <code style="background:none;padding:0">app.js</code> (155 lines) adds the stand-alone page's menu.</p></div>
+      <div class="layer lcd" data-l="ui"><h3>Page: <code style="background:none;padding:0">calc.js</code> <small>430 lines · JavaScript</small></h3><p>Keyboard, softkeys, the 400 × 240 canvas, display sizes and DM42 mode, skins, Load program, one calculator across windows. Shared by both pages; <code style="background:none;padding:0">app.js</code> (155 lines) adds the stand-alone page's menu.</p></div>
       <div class="layer" data-l="shell"><h3>Shell: <code style="background:none;padding:0;color:inherit">plus42.js</code> <small>231 lines · JavaScript</small></h3><p>Loads the WebAssembly, key and timer loop, in-memory files, saves the state.</p></div>
       <div class="layer wasm" data-l="wasm"><h3>plus42.wasm <small>4.6 MB · 3.1 MB compressed</small></h3>
         <div class="inner">
@@ -156,8 +156,8 @@ footer{border-top:1px solid var(--line)}
 <section class="band" style="background:light-dark(#eceee8,#1b1e21)"><div class="wrap">
   <h2>Who wrote what</h2>
   <p>Almost all of the code is Thomas Okken's, used with his permission. The browser-specific part is under 1% of the C++ line count.</p>
-  <div class="bar" role="img" aria-label="Lines of code: Plus42 core 66,341; browser parts 942"><i style="width:98.6%;background:var(--thomas)"></i><i style="width:1.4%;background:var(--mine)"></i></div>
-  <p class="note">Plus42 core 98.6% · browser parts 1.4% (Intel's library not counted)</p>
+  <div class="bar" role="img" aria-label="Lines of code: Plus42 core 66,341; browser parts 978"><i style="width:98.55%;background:var(--thomas)"></i><i style="width:1.45%;background:var(--mine)"></i></div>
+  <p class="note">Plus42 core 98.5% · browser parts 1.4% (Intel's library not counted)</p>
   <table class="stack">
     <thead><tr><th>Part</th><th>Language</th><th>Author</th><th style="text-align:right">Lines</th><th>Role</th></tr></thead>
     <tbody>
@@ -166,7 +166,7 @@ footer{border-top:1px solid var(--line)}
       <tr><td><span class="sw" style="background:var(--mine)"></span><code>calc/web_shell.cc</code></td><td>C++</td><td>DM42EncoderDecoder</td><td class="num">155</td><td>Shell callbacks and entry points</td></tr>
       <tr><td><span class="sw" style="background:var(--mine)"></span><code>calc/noexcept.h</code>, <code>calc/cxa_stub.c</code></td><td>C/C++</td><td>DM42EncoderDecoder</td><td class="num">7</td><td>Build without C++ exceptions</td></tr>
       <tr><td><span class="sw" style="background:var(--js)"></span><code>src/plus42.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">231</td><td>Loader, in-memory files, key/timer loop, state</td></tr>
-      <tr><td><span class="sw" style="background:var(--js)"></span><code>src/calc.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">394</td><td>Keyboard, canvas, sizes, DM42 mode, skins, Load program, hand-over between windows</td></tr>
+      <tr><td><span class="sw" style="background:var(--js)"></span><code>src/calc.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">430</td><td>Keyboard, canvas, sizes, DM42 mode, skins, Load program, hand-over between windows</td></tr>
       <tr><td><span class="sw" style="background:var(--js)"></span><code>src/app.js</code></td><td>JavaScript</td><td>DM42EncoderDecoder</td><td class="num">155</td><td>The stand-alone calculator (calc.html): fit to the window, menu, install</td></tr>
     </tbody>
   </table>
